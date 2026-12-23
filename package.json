@@ -16,6 +16,8 @@
     "studio:check": "sanity schemas validate"
   },
   "dependencies": {
+    "@portabletext/react": "^8.0.3",
+    "@sanity/image-url": "^2.2.0",
     "next": "^16.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

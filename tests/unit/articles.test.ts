@@ -4,6 +4,7 @@ import {
   categories,
   formatDate,
   headingId,
+  homeStories,
   paginate,
   readingMinutes,
   searchArticles,
@@ -18,7 +19,7 @@ const article = (overrides: Partial<Article> = {}): Article => ({
   category: { title: "Guides", slug: "guides" },
   authorName: "TechNovaDaily Editorial Team",
   authorSlug: "technovadaily-editorial-team",
-  body: [{ _key: "b1", children: [{ _key: "s1", text: "word ".repeat(401) }] }],
+  body: [{ _type: "block", _key: "b1", children: [{ _key: "s1", text: "word ".repeat(401) }] }],
   ...overrides,
 });
 
@@ -68,4 +69,14 @@ describe("paginate", () => {
     expect(paginate(items, 99)).toMatchObject({ current: 3, totalPages: 3, items: [19, 20] });
     expect(paginate([], 0)).toEqual({ items: [], current: 1, totalPages: 1 });
   });
+});
+
+it("promotes a featured lead without repeating articles across sections", () => {
+  const items = Array.from({length: 12}, (_, i) => article({slug: String(i), featured: i === 8}));
+  const { lead, latest, picks, byCategory } = homeStories(items);
+  expect(lead).toBe(items[8]);
+  expect(latest[0]).toBe(items[0]);
+  const stories = [lead, ...latest, ...picks, ...byCategory("guides")];
+  expect(new Set(stories).size).toBe(items.length);
+  expect(stories.length).toBe(items.length);
 });

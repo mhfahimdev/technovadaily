@@ -3,7 +3,7 @@ import { categories, getArticles, tags } from "@/lib/articles";
 import { siteUrl } from "@/lib/site";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const articles = await getArticles();
-  const pages = ["", "/about", "/contact", "/privacy", "/terms", "/affiliate-disclosure", "/editorial-policy", "/author/technovadaily-editorial-team"];
+  const pages = ["", "/ai-tools", "/about", "/contact", "/privacy", "/terms", "/affiliate-disclosure", "/editorial-policy", "/author/technovadaily-editorial-team"];
   return [
     ...pages.map((path) => ({ url: `${siteUrl}${path}`, changeFrequency: "weekly" as const, priority: path ? 0.6 : 1 })),
     ...categories.map((c) => ({ url: `${siteUrl}/category/${c.slug}`, changeFrequency: "daily" as const, priority: 0.8 })),

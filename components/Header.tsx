@@ -15,6 +15,7 @@ export default function Header() {
               {category.title}
             </Link>
           ))}
+          <Link href="/ai-tools" className="hover:text-blue-600">Tools directory</Link>
         </nav>
         <div className="order-2 ml-auto flex items-center gap-3 md:order-3 md:ml-0">
           <ThemeToggle />

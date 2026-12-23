@@ -4,8 +4,11 @@ import { notFound } from "next/navigation";
 import ArticleCard from "@/components/ArticleCard";
 import Newsletter from "@/components/Newsletter";
 import ShareButtons from "@/components/ShareButtons";
-import { articleTags, formatDate, getArticle, getArticles, headingId, readingMinutes } from "@/lib/articles";
-import { siteName, siteUrl } from "@/lib/site";
+import { articleTags, formatDate, getArticle, getArticles, readingMinutes } from "@/lib/articles";
+import RichText, { heading } from "@/components/RichText";
+import SanityImage from "@/components/SanityImage";
+import { imageUrl } from "@/lib/media";
+import { siteOgImage, siteName, siteUrl } from "@/lib/site";
 
 export async function generateStaticParams() {
   return (await getArticles()).map((article) => ({ slug: article.slug }));
@@ -15,12 +18,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const article = await getArticle((await params).slug);
   if (!article) return {};
   const url = `/article/${article.slug}`;
+  const title = article.seo?.title?.trim() || article.title;
+  const description = article.seo?.description?.trim() || article.excerpt;
+  const images = [imageUrl(article.mainImage, 1200, 630) ?? siteOgImage];
   return {
-    title: article.title,
-    description: article.excerpt,
+    title, description,
     alternates: { canonical: url },
-    openGraph: { type: "article", title: article.title, description: article.excerpt, url, publishedTime: article.publishedAt, modifiedTime: article.updatedAt, authors: [article.authorName] },
-    twitter: { card: "summary", title: article.title, description: article.excerpt },
+    openGraph: { type: "article", title, description, images, url, publishedTime: article.publishedAt, modifiedTime: article.updatedAt, authors: [article.authorName] },
+    twitter: { card: "summary_large_image", title, description, images },
   };
 }
 
@@ -28,11 +33,11 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const article = await getArticle((await params).slug);
   if (!article) notFound();
   const related = (await getArticles()).filter((item) => item.category.slug === article.category.slug && item.slug !== article.slug).slice(0, 3);
-  const headings = (article.body ?? []).filter((block) => block.style === "h2").map((block) => block.children?.map((c) => c.text).join("") ?? "").filter(Boolean);
+  const headings = (article.body ?? []).filter((block) => block.style === "h2").map(heading).filter(item => item.text);
   const url = `${siteUrl}/article/${article.slug}`;
   const updated = article.updatedAt && article.updatedAt.slice(0, 10) !== article.publishedAt.slice(0, 10);
   const jsonLd = [
-    { "@context": "https://schema.org", "@type": "Article", headline: article.title, description: article.excerpt, datePublished: article.publishedAt, dateModified: article.updatedAt ?? article.publishedAt, author: { "@type": "Organization", name: article.authorName }, publisher: { "@type": "Organization", name: siteName }, mainEntityOfPage: url },
+    { "@context": "https://schema.org", "@type": "Article", image: imageUrl(article.mainImage), headline: article.title, description: article.excerpt, datePublished: article.publishedAt, dateModified: article.updatedAt ?? article.publishedAt, author: { "@type": "Organization", name: article.authorName }, publisher: { "@type": "Organization", name: siteName }, mainEntityOfPage: url },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
       { "@type": "ListItem", position: 2, name: article.category.title, item: `${siteUrl}/category/${article.category.slug}` },
@@ -42,7 +47,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
   return (
     <div className="py-10">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <article className="mx-auto max-w-3xl">
         <nav aria-label="Breadcrumb" className="text-sm text-slate-500">
           <Link href="/" className="hover:text-blue-600">Home</Link> {" / "}
@@ -57,22 +62,16 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           {updated && <> · Updated {formatDate(article.updatedAt!)}</>}
           {" · "}{readingMinutes(article)} min read
         </p>
+        <SanityImage image={article.mainImage} fallback={article.title} variant="hero" />
         {headings.length > 1 && (
           <nav aria-label="Table of contents" className="mt-8 rounded-2xl bg-slate-50 p-5 dark:bg-slate-900">
             <h2 className="font-black">In this article</h2>
             <ul className="mt-3 space-y-2">
-              {headings.map((heading) => <li key={heading}><a href={`#${headingId(heading)}`} className="text-blue-600 hover:underline">{heading}</a></li>)}
+              {headings.map((heading) => <li key={heading.id}><a href={`#${heading.id}`} className="text-blue-600 hover:underline">{heading.text}</a></li>)}
             </ul>
           </nav>
         )}
-        <div className="mt-8 space-y-5 text-lg leading-8 text-slate-800 dark:text-slate-200">
-          {article.body?.map((block) => {
-            const text = block.children?.map((child) => child.text).join("") ?? "";
-            if (!text) return null;
-            if (block.style === "h2") return <h2 key={block._key} id={headingId(text)} className="scroll-mt-28 pt-4 text-3xl font-black text-slate-900 dark:text-white">{text}</h2>;
-            return <p key={block._key}>{text}</p>;
-          })}
-        </div>
+        <RichText body={article.body} />
         <div className="mt-10 flex flex-wrap gap-2">
           {articleTags(article).map((tag) => <Link key={tag.slug} href={`/tag/${tag.slug}`} className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold hover:text-blue-600 dark:bg-slate-800">{tag.title}</Link>)}
         </div>

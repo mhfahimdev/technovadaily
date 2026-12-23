@@ -1,3 +1,4 @@
+import type { CmsImage } from "./media";
 import { getSanityConfig } from "./env";
 
 export type Category = {
@@ -6,12 +7,17 @@ export type Category = {
 };
 
 export type ArticleBlock = {
+  _type: string;
   _key: string;
   style?: string;
   children?: { _key: string; text: string }[];
 };
 
 export type Article = {
+  featured?: boolean;
+  mainImage?: CmsImage;
+  seo?: { title?: string; description?: string };
+  readingTime?: number;
   title: string;
   slug: string;
   excerpt: string;
@@ -50,6 +56,7 @@ async function query<T>(groq: string, params: Record<string, string> = {}): Prom
 }
 
 const articleFields = `
+  featured, mainImage, readingTime,
   title,
   "slug": slug.current,
   excerpt,
@@ -60,7 +67,7 @@ const articleFields = `
   },
   "authorName": author->name,
   "authorSlug": author->slug.current,
-  "updatedAt": _updatedAt
+  "updatedAt": coalesce(updatedAt, _updatedAt)
 `;
 
 export function getArticles() {
@@ -78,7 +85,7 @@ export function getArticlesByCategory(slug: string) {
 
 export async function getArticle(slug: string) {
   const articles = await query<Article[]>(
-    `*[_type == "article" && status == "published" && slug.current == $slug] { ${articleFields}, body }`,
+    `*[_type == "article" && status == "published" && slug.current == $slug] { ${articleFields}, body, seo }`,
     { slug },
   );
   return articles[0] ?? null;
@@ -120,6 +127,7 @@ export function articleTags(article: Article): Tag[] {
 }
 
 export function readingMinutes(article: Article) {
+  if (article.readingTime && article.readingTime >= 1) return article.readingTime;
   const words = (article.body ?? []).flatMap((block) => block.children ?? []).map((child) => child.text).join(" ").split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.ceil(words / 200));
 }
@@ -132,4 +140,42 @@ export function paginate<T>(items: T[], page: number, perPage = 9) {
   const totalPages = Math.max(1, Math.ceil(items.length / perPage));
   const current = Math.min(Math.max(1, page), totalPages);
   return { items: items.slice((current - 1) * perPage, current * perPage), current, totalPages };
+}
+
+export type Tool = {
+  title: string;
+  slug: string;
+  excerpt: string;
+  logo?: CmsImage;
+  website?: string;
+  pricing?: string;
+  features?: string[];
+  useCases?: string[];
+  category?: string;
+};
+
+export function getTools() {
+  return query<Tool[]>(`*[_type == "aiTool" && status == "published" && defined(slug.current)]
+    | order(coalesce(featured, false) desc, title asc) {
+      title, "slug": slug.current, excerpt, logo, website, pricing, features, useCases, "category": category->title
+    }`);
+}
+
+export function filterTools(tools: Tool[], term = "", pricing = "") {
+  const words = term.toLowerCase().split(/\s+/).filter(Boolean);
+  return tools.filter(tool => {
+    const text = [tool.title, tool.excerpt, tool.category, ...(tool.features ?? []), ...(tool.useCases ?? [])].join(" ").toLowerCase();
+    return (!pricing || tool.pricing === pricing) && words.every(word => text.includes(word));
+  });
+}
+
+export function homeStories(articles: Article[]) {
+  const lead = articles.find(item => item.featured) ?? articles[0];
+  const rest = articles.filter(item => item !== lead);
+  const latest = rest.slice(0, 6);
+  const remaining = rest.slice(6);
+  const picks = remaining.filter(item => item.featured || ["guides", "comparisons", "ai-tools"].includes(item.category.slug))
+    .sort((a, b) => Number(!!b.featured) - Number(!!a.featured)).slice(0, 3);
+  const byCategory = (...slugs: string[]) => remaining.filter(item => !picks.includes(item) && slugs.includes(item.category.slug)).slice(0, 3);
+  return { lead, latest, picks, byCategory };
 }
