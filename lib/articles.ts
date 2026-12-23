@@ -1,3 +1,5 @@
+import { getSanityConfig } from "./env";
+
 export type Category = {
   title: string;
   slug: string;
@@ -32,11 +34,13 @@ export const categories: Category[] = [
   { title: "Future Tech", slug: "future-tech" },
 ];
 
-const projectId = "ig5u74lb";
-const dataset = "production";
-
-async function query<T>(groq: string): Promise<T> {
-  const url = `https://${projectId}.apicdn.sanity.io/v2024-01-01/data/query/${dataset}?query=${encodeURIComponent(groq)}`;
+async function query<T>(groq: string, params: Record<string, string> = {}): Promise<T> {
+  const { projectId, dataset } = getSanityConfig();
+  const url = new URL(`https://${projectId}.apicdn.sanity.io/v2024-01-01/data/query/${dataset}`);
+  url.searchParams.set("query", groq);
+  for (const [name, value] of Object.entries(params)) {
+    url.searchParams.set(`$${name}`, JSON.stringify(value));
+  }
   const response = await fetch(url, { next: { revalidate: 300 } });
   if (!response.ok) {
     throw new Error("Articles could not be loaded.");
@@ -67,13 +71,15 @@ export function getArticles() {
 
 export function getArticlesByCategory(slug: string) {
   return query<Article[]>(
-    `*[_type == "article" && status == "published" && category->slug.current == "${slug}"] | order(publishedAt desc) { ${articleFields} }`,
+    `*[_type == "article" && status == "published" && category->slug.current == $slug] | order(publishedAt desc) { ${articleFields} }`,
+    { slug },
   );
 }
 
 export async function getArticle(slug: string) {
   const articles = await query<Article[]>(
-    `*[_type == "article" && status == "published" && slug.current == "${slug}"] { ${articleFields}, body }`,
+    `*[_type == "article" && status == "published" && slug.current == $slug] { ${articleFields}, body }`,
+    { slug },
   );
   return articles[0] ?? null;
 }
