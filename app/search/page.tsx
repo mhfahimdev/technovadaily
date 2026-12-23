@@ -1,13 +1,20 @@
 import ArticleCard from "@/components/ArticleCard";
-import { getArticles, searchArticles } from "@/lib/articles";
+import type { Metadata } from "next";
+import Pagination from "@/components/Pagination";
+import { categories, getArticles, paginate, searchArticles } from "@/lib/articles";
+
+export const metadata: Metadata = { title: "Search", alternates: { canonical: "/search" }, robots: { index: false } };
 
 export default async function SearchPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; category?: string; page?: string }>;
 }) {
-  const { q = "" } = await searchParams;
-  const articles = q ? searchArticles(await getArticles(), q) : [];
+  const { q = "", category = "", page = "1" } = await searchParams;
+  const found = q ? searchArticles(await getArticles(), q) : [];
+  const filtered = category ? found.filter((a) => a.category.slug === category) : found;
+  const result = paginate(filtered, Number(page));
+  const articles = result.items;
 
   return (
     <div className="py-10">
@@ -19,6 +26,10 @@ export default async function SearchPage({
           placeholder="Search articles…"
           className="w-full rounded-full border border-slate-300 px-5 py-3 text-base outline-none focus:border-blue-600 dark:border-slate-700 dark:bg-slate-900"
         />
+        <select name="category" defaultValue={category} aria-label="Category" className="rounded-full border border-slate-300 px-4 py-3 dark:border-slate-700 dark:bg-slate-900">
+          <option value="">All categories</option>
+          {categories.map((item) => <option key={item.slug} value={item.slug}>{item.title}</option>)}
+        </select>
         <button className="rounded-full bg-blue-600 px-6 py-3 font-bold text-white hover:bg-blue-700">
           Search
         </button>
@@ -37,7 +48,7 @@ export default async function SearchPage({
 
       {q && (
         <p className="mt-8 text-slate-600 dark:text-slate-300">
-          {articles.length} result{articles.length === 1 ? "" : "s"} for “{q}”
+          {filtered.length} result{filtered.length === 1 ? "" : "s"} for “{q}”
         </p>
       )}
       <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -45,6 +56,7 @@ export default async function SearchPage({
           <ArticleCard key={article.slug} article={article} />
         ))}
       </div>
+      <Pagination base={`/search?q=${encodeURIComponent(q)}&category=${category}`} current={result.current} total={result.totalPages} />
     </div>
   );
 }
