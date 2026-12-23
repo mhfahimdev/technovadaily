@@ -16,6 +16,8 @@ export type Article = {
   publishedAt: string;
   category: Category;
   authorName: string;
+  authorSlug: string;
+  updatedAt?: string;
   body?: ArticleBlock[];
 };
 
@@ -52,7 +54,9 @@ const articleFields = `
     "title": category->title,
     "slug": category->slug.current
   },
-  "authorName": author->name
+  "authorName": author->name,
+  "authorSlug": author->slug.current,
+  "updatedAt": _updatedAt
 `;
 
 export function getArticles() {
@@ -88,4 +92,38 @@ export function formatDate(date: string) {
     month: "long",
     year: "numeric",
   }).format(new Date(date));
+}
+
+export type Tag = { title: string; slug: string };
+
+const tagRules: { tag: Tag; words: string[] }[] = [
+  { tag: { title: "Artificial Intelligence", slug: "artificial-intelligence" }, words: ["ai", "chatgpt", "gemini", "claude", "agent"] },
+  { tag: { title: "AI Tools", slug: "ai-tools" }, words: ["ai tools", "image generators", "note-taking"] },
+  { tag: { title: "Gadgets", slug: "gadgets" }, words: ["smartphone", "earbuds", "gadgets", "smart home"] },
+  { tag: { title: "Guides", slug: "guides" }, words: ["how to", "beginner", "guide", "explained"] },
+  { tag: { title: "Future Tech", slug: "future-tech" }, words: ["future", "robots", "satellite", "2027"] },
+];
+
+export const tags = tagRules.map((rule) => rule.tag);
+
+export function articleTags(article: Article): Tag[] {
+  const text = `${article.title} ${article.excerpt} ${article.category.title}`.toLowerCase();
+  const matches = (word: string) => new RegExp(`(^|[^a-z0-9])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z0-9]|$)`).test(text);
+  const found = tagRules.filter((rule) => rule.words.some(matches)).map((rule) => rule.tag);
+  return found.length ? found : [{ title: article.category.title, slug: article.category.slug }];
+}
+
+export function readingMinutes(article: Article) {
+  const words = (article.body ?? []).flatMap((block) => block.children ?? []).map((child) => child.text).join(" ").split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.ceil(words / 200));
+}
+
+export function headingId(text: string) {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+export function paginate<T>(items: T[], page: number, perPage = 9) {
+  const totalPages = Math.max(1, Math.ceil(items.length / perPage));
+  const current = Math.min(Math.max(1, page), totalPages);
+  return { items: items.slice((current - 1) * perPage, current * perPage), current, totalPages };
 }
