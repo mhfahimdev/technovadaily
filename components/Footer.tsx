@@ -28,6 +28,9 @@ export default function Footer() {
           <Link href="/contact" className="block hover:text-blue-600">Contact</Link>
           <Link href="/privacy" className="block hover:text-blue-600">Privacy Policy</Link>
           <Link href="/terms" className="block hover:text-blue-600">Terms</Link>
+          <Link href="/affiliate-disclosure" className="block hover:text-blue-600">Affiliate Disclosure</Link>
+          <Link href="/editorial-policy" className="block hover:text-blue-600">Editorial Policy</Link>
+          <Link href="/author/technovadaily-editorial-team" className="block hover:text-blue-600">Authors</Link>
           <a
             href="https://technovadaily.kit.com/signup"
             target="_blank"
