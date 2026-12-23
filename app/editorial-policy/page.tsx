@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: "Editorial Policy", alternates: { canonical: "/editorial-policy" } };
+export const metadata: Metadata = { title: "Editorial Policy", description: "How TechNovaDaily checks sources, reviews products and corrects errors.", alternates: { canonical: "/editorial-policy" } };
 export default function Page() {
   return (
     <div className="mx-auto max-w-3xl py-10">

@@ -1,0 +1,198 @@
+{
+  "10-free-ai-tools-worth-trying-in-2027": [
+    {
+      "title": "ChatGPT plans",
+      "url": "https://openai.com/chatgpt/pricing/"
+    },
+    {
+      "title": "Claude plans",
+      "url": "https://www.anthropic.com/pricing"
+    },
+    {
+      "title": "Google AI plans",
+      "url": "https://gemini.google/subscriptions/"
+    }
+  ],
+  "ai-image-generators-compared": [
+    {
+      "title": "Adobe Firefly FAQ",
+      "url": "https://helpx.adobe.com/firefly/get-set-up/learn-the-basics/adobe-firefly-faq.html"
+    },
+    {
+      "title": "Google AI plans",
+      "url": "https://gemini.google/subscriptions/"
+    },
+    {
+      "title": "Midjourney",
+      "url": "https://www.midjourney.com/"
+    }
+  ],
+  "ai-note-taking-tools-compared": [
+    {
+      "title": "Otter plans and meeting limits",
+      "url": "https://otter.ai/pricing"
+    }
+  ],
+  "anthropic-launches-claude-opus-56-sonnet-56": [
+    {
+      "title": "Anthropic’s Claude Opus 5.6 and Sonnet 5.6 announcement",
+      "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+    }
+  ],
+  "canva-free-vs-paid": [
+    {
+      "title": "Canva plan comparison",
+      "url": "https://www.canva.com/pricing/"
+    }
+  ],
+  "chatgpt-vs-gemini-vs-claude": [
+    {
+      "title": "OpenAI pricing",
+      "url": "https://openai.com/chatgpt/pricing/"
+    },
+    {
+      "title": "Google AI plans",
+      "url": "https://gemini.google/subscriptions/"
+    },
+    {
+      "title": "Claude pricing",
+      "url": "https://www.anthropic.com/pricing"
+    }
+  ],
+  "claude-free-plan-review": [
+    {
+      "title": "Claude pricing",
+      "url": "https://www.anthropic.com/pricing"
+    },
+    {
+      "title": "Model availability from Anthropic",
+      "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+    }
+  ],
+  "eu-fines-tiktok-addictive-design": [
+    {
+      "title": "European Commission decision on TikTok",
+      "url": "https://ec.europa.eu/commission/presscorner/detail/en/ip_26_2854"
+    },
+    {
+      "title": "Digital Services Act enforcement timeline",
+      "url": "https://digital-strategy.ec.europa.eu/en/policies/list-designated-vlops-and-vloses"
+    }
+  ],
+  "future-tech-to-watch-in-2027": [
+    {
+      "title": "International Federation of Robotics",
+      "url": "https://ifr.org/"
+    },
+    {
+      "title": "Starlink Direct to Cell",
+      "url": "https://www.starlink.com/business/direct-to-cell"
+    }
+  ],
+  "google-gemini-helium": [
+    {
+      "title": "Google Gemini API release notes, December 18",
+      "url": "https://ai.google.dev/gemini-api/docs/changelog"
+    }
+  ],
+  "how-to-choose-a-budget-smartphone": [
+    {
+      "title": "Android platform and device information",
+      "url": "https://www.android.com/"
+    }
+  ],
+  "how-to-choose-wireless-earbuds": [
+    {
+      "title": "Bluetooth SIG guide to LE Audio",
+      "url": "https://www.bluetooth.com/learn-about-bluetooth/feature-enhancements/le-audio/"
+    }
+  ],
+  "how-to-start-a-tech-blog-in-2027": [
+    {
+      "title": "Google Search Central SEO starter guide",
+      "url": "https://developers.google.com/search/docs/fundamentals/seo-starter-guide"
+    }
+  ],
+  "humanoid-robots-realistic-timeline": [
+    {
+      "title": "International Federation of Robotics",
+      "url": "https://ifr.org/"
+    }
+  ],
+  "iphone-vs-android-2027": [
+    {
+      "title": "Apple iPhone models",
+      "url": "https://www.apple.com/iphone/"
+    },
+    {
+      "title": "Android devices",
+      "url": "https://www.android.com/"
+    }
+  ],
+  "kit-free-plan-review": [
+    {
+      "title": "Kit pricing and newsletter limits",
+      "url": "https://kit.com/pricing"
+    }
+  ],
+  "openai-voyager-programme-invite-only": [
+    {
+      "title": "Introducing OpenAI Voyager",
+      "url": "https://openai.com/index/voyager/"
+    }
+  ],
+  "remote-work-gadgets-that-actually-help": [
+    {
+      "title": "OSHA workstation ergonomics guide",
+      "url": "https://www.osha.gov/etools/computer-workstations"
+    }
+  ],
+  "samsung-exynos-2700-official": [
+    {
+      "title": "Samsung Exynos 2700 specifications",
+      "url": "https://semiconductor.samsung.com/processor/mobile-processor/exynos-2700/"
+    }
+  ],
+  "satellite-internet-normal-phones": [
+    {
+      "title": "Starlink Direct to Cell service",
+      "url": "https://www.starlink.com/business/direct-to-cell"
+    }
+  ],
+  "smart-home-for-beginners": [
+    {
+      "title": "Connectivity Standards Alliance overview of Matter",
+      "url": "https://csa-iot.org/all-solutions/matter/"
+    }
+  ],
+  "what-is-a-headless-cms-sanity-explained": [
+    {
+      "title": "Sanity guide to headless content management",
+      "url": "https://www.sanity.io/headless-cms"
+    },
+    {
+      "title": "Sanity documentation",
+      "url": "https://www.sanity.io/docs"
+    }
+  ],
+  "what-is-an-ai-agent": [
+    {
+      "title": "IBM guide to AI agents",
+      "url": "https://www.ibm.com/think/ai-agents"
+    },
+    {
+      "title": "Anthropic on building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    }
+  ],
+  "windows-vs-mac-beginners": [
+    {
+      "title": "Windows requirements and features",
+      "url": "https://www.microsoft.com/en-us/windows/"
+    },
+    {
+      "title": "Apple Mac models",
+      "url": "https://www.apple.com/mac/"
+    }
+  ]
+}

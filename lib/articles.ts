@@ -16,6 +16,7 @@ export type ArticleBlock = {
 
 export type Article = {
   featured?: boolean;
+  sources?: {title: string; url: string}[];
   mainImage?: CmsImage;
   seo?: { title?: string; description?: string };
   readingTime?: number;
@@ -24,6 +25,12 @@ export type Article = {
   excerpt: string;
   publishedAt: string;
   category: Category;
+  tags?: Tag[];
+  authorBio?: string;
+  methodology?: string;
+  pros?: string[];
+  cons?: string[];
+  verdict?: string;
   authorName: string;
   authorSlug: string;
   updatedAt?: string;
@@ -61,32 +68,36 @@ const articleFields = `
   title,
   "slug": slug.current,
   excerpt,
-  publishedAt,
-  "category": {
+  "publishedAt": coalesce(publishedAt, _createdAt),
+  "authorBio": author->bio,
+  "tags": tags[]->{title, "slug": slug.current},
+  "category": select(_type == "review" => {"title": "Reviews", "slug": "reviews"}, {
     "title": category->title,
     "slug": category->slug.current
-  },
+  }),
   "authorName": author->name,
   "authorSlug": author->slug.current,
   "updatedAt": coalesce(updatedAt, _updatedAt)
 `;
 
+const published = `_type in ["article", "review"] && status == "published" && defined(slug.current)`;
+
 export function getArticles() {
   return query<Article[]>(
-    `*[_type == "article" && status == "published"] | order(publishedAt desc) { ${articleFields} }`,
+    `*[${published}] | order(publishedAt desc) { ${articleFields} }`,
   );
 }
 
 export function getArticlesByCategory(slug: string) {
   return query<Article[]>(
-    `*[_type == "article" && status == "published" && category->slug.current == $slug] | order(publishedAt desc) { ${articleFields} }`,
+    `*[${published} && select(_type == "review" => "reviews", category->slug.current) == $slug] | order(publishedAt desc) { ${articleFields} }`,
     { slug },
   );
 }
 
 export async function getArticle(slug: string) {
   const articles = await query<Article[]>(
-    `*[_type == "article" && status == "published" && slug.current == $slug] { ${articleFields}, body, seo }`,
+    `*[${published} && slug.current == $slug] { ${articleFields}, body, seo, sources, methodology, pros, cons, verdict }`,
     { slug },
   );
   return articles[0] ?? null;
@@ -120,15 +131,22 @@ const tagRules: { tag: Tag; words: string[] }[] = [
 
 export const tags = tagRules.map((rule) => rule.tag);
 
+export function publishedTags(articles: Article[]) {
+  const editorial = articles.flatMap(item => item.tags ?? []).filter(t => t?.slug && t.title);
+  return [...new Map([...tags, ...editorial].map(tag => [tag.slug,tag])).values()];
+}
+
 export function articleTags(article: Article): Tag[] {
+  const editorial = article.tags?.filter(tag => tag?.slug && tag.title);
+  if (editorial?.length) return editorial;
   const text = `${article.title} ${article.excerpt} ${article.category.title}`.toLowerCase();
   const matches = (word: string) => new RegExp(`(^|[^a-z0-9])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z0-9]|$)`).test(text);
   const found = tagRules.filter((rule) => rule.words.some(matches)).map((rule) => rule.tag);
   return found.length ? found : [{ title: article.category.title, slug: article.category.slug }];
 }
 
-export function articleTagHref(tag: Tag) {
-  return tags.some(item => item.slug === tag.slug)
+export function articleTagHref(tag: Tag, article?: Article) {
+  return article?.tags?.some(item => item?.slug === tag.slug) || tags.some(item => item.slug === tag.slug)
     ? `/tag/${tag.slug}`
     : `/category/${tag.slug}`;
 }

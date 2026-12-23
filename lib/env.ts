@@ -1,4 +1,4 @@
-const fallbackSiteUrl = "https://technovadaily.example.com";
+const fallbackSiteUrl = "http://localhost:3000";
 
 function clean(value: string | undefined) {
   return value?.trim() || undefined;
@@ -9,7 +9,7 @@ export function getSiteUrl(value = process.env.NEXT_PUBLIC_SITE_URL) {
   if (!candidate) return fallbackSiteUrl;
   try {
     const url = new URL(candidate);
-    if (url.protocol !== "https:" && url.protocol !== "http:") return fallbackSiteUrl;
+    if (url.username || url.password || (url.protocol !== "https:" && url.protocol !== "http:")) return fallbackSiteUrl;
     return url.origin;
   } catch {
     return fallbackSiteUrl;

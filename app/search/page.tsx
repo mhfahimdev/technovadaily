@@ -26,9 +26,10 @@ export default async function SearchPage({
   return (
     <div className="py-10">
       <h1 className="text-4xl font-black">Search articles</h1>
-      <form className="mt-6 flex gap-3">
+      <form className="mt-6 flex flex-col gap-3 sm:flex-row">
         <input
           name="q"
+          aria-label="Search articles"
           defaultValue={q}
           placeholder="Search articles…"
           className="w-full rounded-full border border-slate-300 px-5 py-3 text-base outline-none focus:border-blue-600 dark:border-slate-700 dark:bg-slate-900"
@@ -42,7 +43,7 @@ export default async function SearchPage({
         </button>
       </form>
       <div className="mt-4 flex flex-wrap gap-2 text-sm">
-        {["AI", "backup", "laptop"].map((term) => (
+        {["AI", "smartphone", "laptop"].map((term) => (
           <a
             key={term}
             href={`/search?q=${term}`}
@@ -63,6 +64,7 @@ export default async function SearchPage({
           <ArticleCard key={article.slug} article={article} />
         ))}
       </div>
+      {q && !filtered.length && <p className="mt-4">Try a broader keyword or clear the category filter.</p>}
       <Pagination base={`/search?q=${encodeURIComponent(q)}&category=${encodeURIComponent(category)}`} current={result.current} total={result.totalPages} />
     </div>
   );

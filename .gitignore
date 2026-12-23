@@ -10,3 +10,7 @@ tsconfig.tsbuildinfo
 sanity/dist
 sanity/.sanity
 .sanity
+.env
+.env.*
+!.env.example
+.vercel

@@ -16,6 +16,10 @@ export const article = defineType({
     defineField({name: "excerpt", title: "Excerpt", type: "text", rows: 3, group: "content", validation: (rule) => rule.required().max(320)}),
     defineField({name: "mainImage", title: "Main image", type: "imageWithAlt", group: "content"}),
     {...bodyField, group: "content"},
+    defineField({name:"sources",title:"Sources and further reading",type:"array",group:"content",of:[{type:"object",name:"sourceLink",fields:[
+      defineField({name:"title",type:"string",validation:rule=>rule.required()}),
+      defineField({name:"url",type:"url",validation:rule=>rule.required().uri({scheme:["https","http"]})}),
+    ]}]}),
     defineField({name: "author", title: "Author", type: "reference", to: [{type: "author"}], group: "content", validation: (rule) => rule.required()}),
     defineField({name: "category", title: "Category", type: "reference", to: [{type: "category"}], group: "content", validation: (rule) => rule.required()}),
     defineField({name: "tags", title: "Tags", type: "array", of: [{type: "reference", to: [{type: "tag"}]}], group: "content"}),

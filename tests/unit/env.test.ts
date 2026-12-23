@@ -4,8 +4,8 @@ import { getSanityConfig, getSiteUrl } from "@/lib/env";
 describe("environment variables", () => {
   it("normalises a valid site URL and falls back safely", () => {
     expect(getSiteUrl("https://example.com/path")).toBe("https://example.com");
-    expect(getSiteUrl("javascript:alert(1)")).toBe("https://technovadaily.example.com");
-    expect(getSiteUrl("")).toBe("https://technovadaily.example.com");
+    expect(getSiteUrl("javascript:alert(1)")).toBe("http://localhost:3000");
+    expect(getSiteUrl("")).toBe("http://localhost:3000");
   });
 
   it("accepts valid Sanity config and rejects unsafe values", () => {

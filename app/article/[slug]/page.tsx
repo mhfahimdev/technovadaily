@@ -1,3 +1,5 @@
+import ReviewNotes from "@/components/ReviewNotes";
+import References from "@/components/References";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -73,8 +75,10 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           </nav>
         )}
         <RichText body={article.body} />
+        <ReviewNotes article={article} />
+        <References slug={article.slug} sources={article.sources} />
         <div className="mt-10 flex flex-wrap gap-2">
-          {articleTags(article).map((tag) => <Link key={tag.slug} href={articleTagHref(tag)} className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold hover:text-blue-600 dark:bg-slate-800">{tag.title}</Link>)}
+          {articleTags(article).map((tag) => <Link key={tag.slug} href={articleTagHref(tag,article)} className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold hover:text-blue-600 dark:bg-slate-800">{tag.title}</Link>)}
         </div>
         <ShareButtons title={article.title} url={url} />
         <aside className="mt-10 rounded-2xl border border-slate-200 p-5 text-sm leading-6 text-slate-600 dark:border-slate-800 dark:text-slate-300">
