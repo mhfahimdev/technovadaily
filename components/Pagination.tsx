@@ -1,0 +1,12 @@
+import Link from "next/link";
+export default function Pagination({ base, current, total }: { base: string; current: number; total: number }) {
+  if (total < 2) return null;
+  const link = (page: number) => `${base}${base.includes("?") ? "&" : "?"}page=${page}`;
+  return (
+    <nav aria-label="Pagination" className="mt-10 flex items-center justify-center gap-3">
+      {current > 1 && <Link className="font-semibold text-blue-600" href={link(current - 1)}>Previous</Link>}
+      <span className="text-sm text-slate-500">Page {current} of {total}</span>
+      {current < total && <Link className="font-semibold text-blue-600" href={link(current + 1)}>Next</Link>}
+    </nav>
+  );
+}
