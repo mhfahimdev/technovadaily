@@ -1,0 +1,37 @@
+import {defineField, defineType} from "sanity";
+import {bodyField, slugField, statusField} from "./objects";
+
+export const article = defineType({
+  name: "article",
+  title: "Article",
+  type: "document",
+  groups: [
+    {name: "content", title: "Content", default: true},
+    {name: "publishing", title: "Publishing"},
+    {name: "seo", title: "SEO"},
+  ],
+  fields: [
+    defineField({name: "title", title: "Title", type: "string", group: "content", validation: (rule) => rule.required().max(140)}),
+    {...slugField(), group: "content"},
+    defineField({name: "excerpt", title: "Excerpt", type: "text", rows: 3, group: "content", validation: (rule) => rule.required().max(320)}),
+    defineField({name: "mainImage", title: "Main image", type: "imageWithAlt", group: "content"}),
+    {...bodyField, group: "content"},
+    defineField({name: "author", title: "Author", type: "reference", to: [{type: "author"}], group: "content", validation: (rule) => rule.required()}),
+    defineField({name: "category", title: "Category", type: "reference", to: [{type: "category"}], group: "content", validation: (rule) => rule.required()}),
+    defineField({name: "tags", title: "Tags", type: "array", of: [{type: "reference", to: [{type: "tag"}]}], group: "content"}),
+    defineField({name: "seo", title: "SEO", type: "seo", group: "seo"}),
+    defineField({name: "publishedAt", title: "Published at", type: "datetime", group: "publishing", initialValue: () => new Date().toISOString()}),
+    defineField({name: "updatedAt", title: "Updated at", type: "datetime", group: "publishing"}),
+    defineField({name: "featured", title: "Featured", type: "boolean", group: "publishing", initialValue: false}),
+    defineField({name: "readingTime", title: "Reading time (minutes)", type: "number", group: "publishing", validation: (rule) => rule.min(1).integer()}),
+    {...statusField, group: "publishing"},
+  ],
+  orderings: [
+    {title: "Published, newest first", name: "publishedDesc", by: [{field: "publishedAt", direction: "desc"}]},
+    {title: "Title A–Z", name: "titleAsc", by: [{field: "title", direction: "asc"}]},
+  ],
+  preview: {
+    select: {title: "title", subtitle: "category.title", media: "mainImage", status: "status"},
+    prepare: ({title, subtitle, media, status}) => ({title, subtitle: [subtitle, status].filter(Boolean).join(" · "), media}),
+  },
+});
