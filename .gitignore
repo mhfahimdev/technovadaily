@@ -6,3 +6,7 @@ next-env.d.ts
 test-results
 playwright-report
 tsconfig.tsbuildinfo
+
+sanity/dist
+sanity/.sanity
+.sanity
