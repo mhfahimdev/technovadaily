@@ -1,5 +1,4 @@
 @import "tailwindcss";
-
-body {
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-}
+@custom-variant dark (&:where(.dark, .dark *));
+body { font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+html { scroll-behavior: smooth; }
