@@ -5,12 +5,19 @@ import { categories, getArticles, paginate, searchArticles } from "@/lib/article
 
 export const metadata: Metadata = { title: "Search", alternates: { canonical: "/search" }, robots: { index: false } };
 
+function first(value?: string | string[]) {
+  return (Array.isArray(value) ? value[0] : value) ?? "";
+}
+
 export default async function SearchPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; category?: string; page?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { q = "", category = "", page = "1" } = await searchParams;
+  const params = await searchParams;
+  const q = first(params.q).trim();
+  const category = first(params.category);
+  const page = first(params.page);
   const found = q ? searchArticles(await getArticles(), q) : [];
   const filtered = category ? found.filter((a) => a.category.slug === category) : found;
   const result = paginate(filtered, Number(page));
@@ -56,7 +63,7 @@ export default async function SearchPage({
           <ArticleCard key={article.slug} article={article} />
         ))}
       </div>
-      <Pagination base={`/search?q=${encodeURIComponent(q)}&category=${category}`} current={result.current} total={result.totalPages} />
+      <Pagination base={`/search?q=${encodeURIComponent(q)}&category=${encodeURIComponent(category)}`} current={result.current} total={result.totalPages} />
     </div>
   );
 }

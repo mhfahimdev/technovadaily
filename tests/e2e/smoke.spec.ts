@@ -54,3 +54,10 @@ test("tools directory supports filters and keeps the article archive accessible"
   await expect(page.getByText(/No tools match these filters|No tools have been published yet/)).toBeVisible();
   await expect(page.getByRole("link", { name: "Read AI Tools articles" })).toHaveAttribute("href", "/category/ai-tools");
 });
+
+test("search handles repeated parameters and invalid pages", async ({ page }) => {
+  const response = await page.goto("/search?q=AI&q=other&page=bad");
+  expect(response?.status()).toBe(200);
+  await expect(page.locator('input[name="q"]')).toHaveValue("AI");
+  await expect(page.locator('a[href^="/article/"]').first()).toBeVisible();
+});

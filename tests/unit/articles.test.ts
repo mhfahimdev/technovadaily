@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  articleTagHref,
   articleTags,
   categories,
   formatDate,
@@ -49,6 +50,8 @@ describe("article helpers", () => {
   it("derives tags and falls back to the category", () => {
     expect(articleTags(article()).map((tag) => tag.slug)).toContain("artificial-intelligence");
     const plain = article({ title: "Plain title", excerpt: "Plain excerpt", category: { title: "Reviews", slug: "reviews" } });
+    expect(articleTagHref(articleTags(plain)[0])).toBe("/category/reviews");
+    expect(articleTagHref({ title: "Guides", slug: "guides" })).toBe("/tag/guides");
     expect(articleTags(plain)).toEqual([{ title: "Reviews", slug: "reviews" }]);
   });
 
@@ -65,6 +68,8 @@ describe("article helpers", () => {
 describe("paginate", () => {
   it("slices pages and clamps out-of-range pages", () => {
     const items = Array.from({ length: 20 }, (_, index) => index + 1);
+    expect(paginate(items, NaN).current).toBe(1);
+    expect(paginate(items, 1.5).current).toBe(1);
     expect(paginate(items, 2).items).toEqual([10, 11, 12, 13, 14, 15, 16, 17, 18]);
     expect(paginate(items, 99)).toMatchObject({ current: 3, totalPages: 3, items: [19, 20] });
     expect(paginate([], 0)).toEqual({ items: [], current: 1, totalPages: 1 });

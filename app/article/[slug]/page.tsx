@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import ArticleCard from "@/components/ArticleCard";
 import Newsletter from "@/components/Newsletter";
 import ShareButtons from "@/components/ShareButtons";
-import { articleTags, formatDate, getArticle, getArticles, readingMinutes } from "@/lib/articles";
+import { articleTagHref, articleTags, formatDate, getArticle, getArticles, readingMinutes } from "@/lib/articles";
 import RichText, { heading } from "@/components/RichText";
 import SanityImage from "@/components/SanityImage";
 import { articleImageUrl } from "@/lib/covers";
@@ -74,7 +74,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         )}
         <RichText body={article.body} />
         <div className="mt-10 flex flex-wrap gap-2">
-          {articleTags(article).map((tag) => <Link key={tag.slug} href={`/tag/${tag.slug}`} className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold hover:text-blue-600 dark:bg-slate-800">{tag.title}</Link>)}
+          {articleTags(article).map((tag) => <Link key={tag.slug} href={articleTagHref(tag)} className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold hover:text-blue-600 dark:bg-slate-800">{tag.title}</Link>)}
         </div>
         <ShareButtons title={article.title} url={url} />
         <aside className="mt-10 rounded-2xl border border-slate-200 p-5 text-sm leading-6 text-slate-600 dark:border-slate-800 dark:text-slate-300">

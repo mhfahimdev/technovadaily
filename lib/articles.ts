@@ -127,6 +127,12 @@ export function articleTags(article: Article): Tag[] {
   return found.length ? found : [{ title: article.category.title, slug: article.category.slug }];
 }
 
+export function articleTagHref(tag: Tag) {
+  return tags.some(item => item.slug === tag.slug)
+    ? `/tag/${tag.slug}`
+    : `/category/${tag.slug}`;
+}
+
 export function readingMinutes(article: Article) {
   if (article.readingTime && article.readingTime >= 1) return article.readingTime;
   const words = (article.body ?? []).flatMap((block) => block.children ?? []).map((child) => child.text).join(" ").split(/\s+/).filter(Boolean).length;
@@ -139,7 +145,7 @@ export function headingId(text: string) {
 
 export function paginate<T>(items: T[], page: number, perPage = 9) {
   const totalPages = Math.max(1, Math.ceil(items.length / perPage));
-  const current = Math.min(Math.max(1, page), totalPages);
+  const current = Math.min(Math.max(1, Number.isInteger(page) ? page : 1), totalPages);
   return { items: items.slice((current - 1) * perPage, current * perPage), current, totalPages };
 }
 
