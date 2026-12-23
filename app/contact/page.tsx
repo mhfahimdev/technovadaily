@@ -1,13 +1,30 @@
-import type { Metadata } from "next";
-export const metadata: Metadata = { title: "Contact", alternates: { canonical: "/contact" } };
+import { contactHref, contactEmail } from "@/lib/site";
+export const metadata = {
+  title: "Contact",
+  description: "Report a correction or contact the TechNovaDaily editorial team.",
+  alternates: { canonical: "/contact" },
+};
 export default function Page() {
+  const email = contactHref.startsWith("mailto:");
   return (
-    <div className="mx-auto max-w-3xl py-10">
+    <div className="mx-auto max-w-3xl space-y-5 py-10 text-lg leading-8">
       <h1 className="text-4xl font-black">Contact</h1>
-      <div className="mt-6 space-y-5 text-lg leading-8 text-slate-700 dark:text-slate-300">
-        <p>{"For editorial questions, corrections and partnership enquiries, please contact the TechNovaDaily Editorial Team."}</p>
-        <p>{"Corrections matter to us. If you spot an error, tell us the article title and what should be checked."}</p>
-      </div>
+      <p>
+        Have a question or a correction for TechNovaDaily? Include the article link, the passage you want us
+        to check and a source if you have one.
+      </p>
+      {!email && (
+        <p>
+          Our issue tracker is public and requires a GitHub account. Keep personal details and confidential
+          information out of your report.
+        </p>
+      )}
+      <a
+        className="inline-block rounded-full bg-blue-600 px-5 py-2 font-semibold text-white"
+        href={contactHref}
+      >
+        {email ? "Email " + contactEmail : "Report an issue on GitHub"}
+      </a>
     </div>
   );
 }

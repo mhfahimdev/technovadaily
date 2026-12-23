@@ -1,3 +1,4 @@
+import { socialLinks } from "@/lib/site";
 import Link from "next/link";
 import { categories } from "@/lib/articles";
 
@@ -26,6 +27,7 @@ export default function Footer() {
         <div className="space-y-2 text-sm">
           <Link href="/about" className="block hover:text-blue-600">About</Link>
           <Link href="/contact" className="block hover:text-blue-600">Contact</Link>
+          {socialLinks.map(url => <a className="block hover:text-blue-600" href={url.href} key={url.href}>Follow us on {url.hostname.replace(/^www\./, "")}</a>)}
           <Link href="/privacy" className="block hover:text-blue-600">Privacy Policy</Link>
           <Link href="/terms" className="block hover:text-blue-600">Terms</Link>
           <Link href="/affiliate-disclosure" className="block hover:text-blue-600">Affiliate Disclosure</Link>

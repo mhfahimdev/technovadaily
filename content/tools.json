@@ -1,0 +1,122 @@
+[
+  {
+    "slug": "adobe-firefly",
+    "title": "Adobe Firefly",
+    "category": "Design",
+    "website": "https://firefly.adobe.com/",
+    "pricing": "freemium",
+    "excerpt": "Generate a scene from a prompt or replace one part of an existing image with Generative Fill.",
+    "features": ["Text to image", "Generative Fill"],
+    "useCases": ["Concept art", "Photo edits"]
+  },
+  {
+    "slug": "canva",
+    "title": "Canva",
+    "category": "Design",
+    "website": "https://www.canva.com/",
+    "pricing": "freemium",
+    "excerpt": "Start with a template, draft copy with Magic Write and adjust the layout for different channels.",
+    "features": ["Magic Write", "Design templates"],
+    "useCases": ["Social posts", "Presentations"]
+  },
+  {
+    "slug": "chatgpt",
+    "title": "ChatGPT",
+    "category": "Assistant",
+    "website": "https://chatgpt.com/",
+    "pricing": "freemium",
+    "excerpt": "Work through a question in conversation, revise a draft or explore a spreadsheet with follow-up prompts.",
+    "features": ["File analysis", "Voice chat"],
+    "useCases": ["Writing", "Data analysis"]
+  },
+  {
+    "slug": "claude",
+    "title": "Claude",
+    "category": "Assistant",
+    "website": "https://claude.ai/",
+    "pricing": "freemium",
+    "excerpt": "Compare long documents and use Artifacts to refine a draft or prototype alongside the conversation.",
+    "features": ["Document analysis", "Artifacts"],
+    "useCases": ["Editing", "Prototyping"]
+  },
+  {
+    "slug": "elevenlabs",
+    "title": "ElevenLabs",
+    "category": "Audio",
+    "website": "https://elevenlabs.io/",
+    "pricing": "freemium",
+    "excerpt": "Turn a script into spoken audio and compare delivery across several voices before exporting a recording.",
+    "features": ["Text to speech", "Multilingual voices"],
+    "useCases": ["Narration", "Voiceovers"]
+  },
+  {
+    "slug": "gemini",
+    "title": "Google Gemini",
+    "category": "Assistant",
+    "website": "https://gemini.google.com/",
+    "pricing": "freemium",
+    "excerpt": "Ask questions about an uploaded image, organize notes or refine a written outline in Canvas.",
+    "features": ["Image analysis", "Canvas"],
+    "useCases": ["Brainstorming", "Drafting"]
+  },
+  {
+    "slug": "github-copilot",
+    "title": "GitHub Copilot",
+    "category": "Coding",
+    "website": "https://github.com/features/copilot",
+    "pricing": "freemium",
+    "excerpt": "Get suggestions while typing in your editor and ask questions about the code you are reading.",
+    "features": ["Code completion", "Editor chat"],
+    "useCases": ["Programming", "Unit tests"]
+  },
+  {
+    "slug": "notebooklm",
+    "title": "NotebookLM",
+    "category": "Research",
+    "website": "https://notebooklm.google.com/",
+    "pricing": "freemium",
+    "excerpt": "Build a notebook from your own sources and follow citations back to the passages behind an answer.",
+    "features": ["Source citations", "Audio Overviews"],
+    "useCases": ["Study guides", "Literature reviews"]
+  },
+  {
+    "slug": "otter",
+    "title": "Otter.ai",
+    "category": "Meetings",
+    "website": "https://otter.ai/",
+    "pricing": "freemium",
+    "excerpt": "Transcribe a conversation with participant consent, then search the transcript for decisions and next steps.",
+    "features": ["Live transcription", "Meeting summaries"],
+    "useCases": ["Meeting notes", "Interviews"]
+  },
+  {
+    "slug": "perplexity",
+    "title": "Perplexity",
+    "category": "Research",
+    "website": "https://www.perplexity.ai/",
+    "pricing": "freemium",
+    "excerpt": "Explore a topic through web search and open the linked sources to check individual claims.",
+    "features": ["Web search", "Source links"],
+    "useCases": ["Background research", "Source discovery"]
+  },
+  {
+    "slug": "whisper",
+    "title": "Whisper",
+    "category": "Audio",
+    "website": "https://github.com/openai/whisper",
+    "pricing": "free",
+    "excerpt": "Run OpenAI’s open-source speech recognition model locally to turn recordings into text or subtitle files. Requires local installation and compute.",
+    "features": ["Local transcription", "Subtitle export"],
+    "useCases": ["Video captions", "Podcast transcripts"]
+  },
+  {
+    "slug": "midjourney",
+    "title": "Midjourney",
+    "category": "Design",
+    "website": "https://www.midjourney.com/",
+    "pricing": "paid",
+    "excerpt": "Explore variations on an image prompt and use visual references to guide composition and style.",
+    "features": ["Image generation", "Style references"],
+    "useCases": ["Mood boards", "Illustration"]
+  }
+]

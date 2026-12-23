@@ -41,3 +41,7 @@ npm run studio:build
 ```
 
 `npm run studio:deploy` deploys the Studio to Sanity hosting. Run it only when you are ready to publish the Studio; it is not part of the website deployment.
+
+## Editorial workflow and release
+
+See [the release checklist](RELEASE.md) for integrations, preview, production verification and rollback.
