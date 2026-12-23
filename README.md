@@ -4,6 +4,10 @@ Explore Technology. Discover Tomorrow.
 
 A global English-language technology and AI publication.
 
+## Branch workflow
+
+All code and implementation work happens continuously on the `development` branch. `main` is the production branch: merge `development` into `main` only when the project is ready for production, after lint, typecheck, tests and build pass. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Run locally
 
 ```bash
