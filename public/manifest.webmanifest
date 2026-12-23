@@ -1,0 +1,13 @@
+{
+  "name": "TechNovaDaily",
+  "short_name": "TechNovaDaily",
+  "description": "Explore Technology. Discover Tomorrow.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563EB",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
