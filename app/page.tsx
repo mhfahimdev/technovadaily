@@ -19,7 +19,7 @@ export default async function HomePage() {
       </section>
       {lead && (
         <section className="mt-12 rounded-3xl border border-slate-200 bg-slate-50 p-6 md:p-10 dark:border-slate-800 dark:bg-slate-900">
-          <SanityImage image={lead.mainImage} fallback={lead.title} variant="hero" />
+          <SanityImage articleSlug={lead.slug} image={lead.mainImage} fallback={lead.title} variant="hero" />
           <Link href={`/category/${lead.category.slug}`} className="text-sm font-bold tracking-wide text-blue-600 uppercase">{lead.category.title}</Link>
           <h2 className="mt-3 max-w-3xl text-3xl font-black md:text-5xl"><Link href={`/article/${lead.slug}`} className="hover:text-blue-600">{lead.title}</Link></h2>
           <p className="mt-4 max-w-3xl text-lg text-slate-600 dark:text-slate-300">{lead.excerpt}</p>

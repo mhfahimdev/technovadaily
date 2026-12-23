@@ -5,7 +5,7 @@ import { Article, formatDate } from "@/lib/articles";
 export default function ArticleCard({ article }: { article: Article }) {
   return (
     <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
-      <SanityImage image={article.mainImage} fallback={article.title} variant="card" />
+      <SanityImage articleSlug={article.slug} image={article.mainImage} fallback={article.title} variant="card" />
       <Link
         href={`/category/${article.category.slug}`}
         className="text-xs font-bold tracking-wide text-blue-600 uppercase"

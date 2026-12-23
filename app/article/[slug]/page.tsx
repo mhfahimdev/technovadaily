@@ -7,7 +7,7 @@ import ShareButtons from "@/components/ShareButtons";
 import { articleTags, formatDate, getArticle, getArticles, readingMinutes } from "@/lib/articles";
 import RichText, { heading } from "@/components/RichText";
 import SanityImage from "@/components/SanityImage";
-import { imageUrl } from "@/lib/media";
+import { articleImageUrl } from "@/lib/covers";
 import { siteOgImage, siteName, siteUrl } from "@/lib/site";
 
 export async function generateStaticParams() {
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const url = `/article/${article.slug}`;
   const title = article.seo?.title?.trim() || article.title;
   const description = article.seo?.description?.trim() || article.excerpt;
-  const images = [imageUrl(article.mainImage, 1200, 630) ?? siteOgImage];
+  const images = [articleImageUrl(article, 630) ?? siteOgImage];
   return {
     title, description,
     alternates: { canonical: url },
@@ -36,8 +36,9 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const headings = (article.body ?? []).filter((block) => block.style === "h2").map(heading).filter(item => item.text);
   const url = `${siteUrl}/article/${article.slug}`;
   const updated = article.updatedAt && article.updatedAt.slice(0, 10) !== article.publishedAt.slice(0, 10);
+  const cover = articleImageUrl(article);
   const jsonLd = [
-    { "@context": "https://schema.org", "@type": "Article", image: imageUrl(article.mainImage), headline: article.title, description: article.excerpt, datePublished: article.publishedAt, dateModified: article.updatedAt ?? article.publishedAt, author: { "@type": "Organization", name: article.authorName }, publisher: { "@type": "Organization", name: siteName }, mainEntityOfPage: url },
+    { "@context": "https://schema.org", "@type": "Article", image: cover && new URL(cover, siteUrl).href, headline: article.title, description: article.excerpt, datePublished: article.publishedAt, dateModified: article.updatedAt ?? article.publishedAt, author: { "@type": "Organization", name: article.authorName }, publisher: { "@type": "Organization", name: siteName }, mainEntityOfPage: url },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
       { "@type": "ListItem", position: 2, name: article.category.title, item: `${siteUrl}/category/${article.category.slug}` },
@@ -62,7 +63,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           {updated && <> · Updated {formatDate(article.updatedAt!)}</>}
           {" · "}{readingMinutes(article)} min read
         </p>
-        <SanityImage image={article.mainImage} fallback={article.title} variant="hero" />
+        <SanityImage articleSlug={article.slug} image={article.mainImage} fallback={article.title} variant="hero" />
         {headings.length > 1 && (
           <nav aria-label="Table of contents" className="mt-8 rounded-2xl bg-slate-50 p-5 dark:bg-slate-900">
             <h2 className="font-black">In this article</h2>

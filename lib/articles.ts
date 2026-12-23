@@ -1,3 +1,4 @@
+import starterTools from "@/content/tools.json";
 import type { CmsImage } from "./media";
 import { getSanityConfig } from "./env";
 
@@ -154,11 +155,13 @@ export type Tool = {
   category?: string;
 };
 
-export function getTools() {
-  return query<Tool[]>(`*[_type == "aiTool" && status == "published" && defined(slug.current)]
+export async function getTools() {
+  const tools = await query<Tool[]>(`*[_type == "aiTool" && status == "published" && defined(slug.current)]
     | order(coalesce(featured, false) desc, title asc) {
       title, "slug": slug.current, excerpt, logo, website, pricing, features, useCases, "category": category->title
     }`);
+  // Once editors publish tools, Sanity controls the entire directory.
+  return tools.length ? tools : starterTools;
 }
 
 export function filterTools(tools: Tool[], term = "", pricing = "") {
