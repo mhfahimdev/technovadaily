@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { categories } from "@/lib/articles";
+import ThemeToggle from "@/components/ThemeToggle";
 
 export default function Header() {
   return (
@@ -16,6 +17,7 @@ export default function Header() {
           ))}
         </nav>
         <div className="order-2 ml-auto flex items-center gap-3 md:order-3 md:ml-0">
+          <ThemeToggle />
           <Link href="/search" className="text-sm font-semibold hover:text-blue-600">
             Search
           </Link>
