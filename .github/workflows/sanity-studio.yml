@@ -1,8 +1,16 @@
 name: Deploy Sanity Studio
 on:
   push:
-    branches: [feature/sanity-studio-deployment]
-    paths: [.github/workflows/sanity-studio.yml]
+    branches: [main]
+    paths:
+      - "sanity/**"
+      - "sanity.cli.ts"
+      - "sanity.config.ts"
+      - "lib/tool-options.ts"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/sanity-studio.yml"
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -10,6 +18,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   studio:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -19,7 +28,6 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: 5d76f4451cda455aeb70928b816c9e56b2402cde
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
