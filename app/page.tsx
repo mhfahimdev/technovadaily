@@ -8,7 +8,8 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
   const articles = await getArticles();
-  const [lead, ...rest] = articles;
+  const lead = articles.find((article) => article.featured) ?? articles[0];
+  const rest = articles.filter((article) => article !== lead);
   const byCategory = (slug: string, count = 3) => articles.filter((a) => a.category.slug === slug).slice(0, count);
   const editorPicks = articles.filter((a) => ["guides", "comparisons", "ai-tools"].includes(a.category.slug)).slice(0, 3);
   const reviewsComparisons = articles.filter((a) => ["reviews", "comparisons"].includes(a.category.slug)).slice(0, 3);

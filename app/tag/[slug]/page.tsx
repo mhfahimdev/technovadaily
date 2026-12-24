@@ -7,16 +7,18 @@ export function generateStaticParams() { return tags.map((tag) => ({ slug: tag.s
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const tag = tags.find((item) => item.slug === slug);
+  const articles = await getArticles();
+  const tag = articles.flatMap(articleTags).find((item) => item.slug === slug) ?? tags.find((item) => item.slug === slug);
   if (!tag) return {};
   return { title: tag.title, description: `Articles about ${tag.title} from TechNovaDaily.`, alternates: { canonical: `/tag/${tag.slug}` } };
 }
 
 export default async function TagPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ page?: string; sort?: string }> }) {
   const { slug } = await params;
-  const tag = tags.find((item) => item.slug === slug);
+  const articles = await getArticles();
+  const tag = articles.flatMap(articleTags).find((item) => item.slug === slug) ?? tags.find((item) => item.slug === slug);
   if (!tag) notFound();
   const query = await searchParams;
-  const articles = (await getArticles()).filter((article) => articleTags(article).some((item) => item.slug === slug));
-  return <ArticleListing title={tag.title} description={`${articles.length} published ${articles.length === 1 ? "article" : "articles"}`} articles={articles} page={Number(query.page ?? 1)} sort={query.sort ?? "newest"} base={`/tag/${slug}`} />;
+  const matches = articles.filter((article) => articleTags(article).some((item) => item.slug === slug));
+  return <ArticleListing title={tag.title} description={`${matches.length} published ${matches.length === 1 ? "article" : "articles"}`} articles={matches} page={Number(query.page ?? 1)} sort={query.sort === "oldest" ? "oldest" : "newest"} base={`/tag/${slug}`} />;
 }

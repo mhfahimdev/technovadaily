@@ -20,7 +20,7 @@ export const article = defineType({
     defineField({name: "category", title: "Category", type: "reference", to: [{type: "category"}], group: "content", validation: (rule) => rule.required()}),
     defineField({name: "tags", title: "Tags", type: "array", of: [{type: "reference", to: [{type: "tag"}]}], group: "content"}),
     defineField({name: "seo", title: "SEO", type: "seo", group: "seo"}),
-    defineField({name: "publishedAt", title: "Published at", type: "datetime", group: "publishing", initialValue: () => new Date().toISOString()}),
+    defineField({name: "publishedAt", validation: (rule) => rule.required(), title: "Published at", type: "datetime", group: "publishing", initialValue: () => new Date().toISOString()}),
     defineField({name: "updatedAt", title: "Updated at", type: "datetime", group: "publishing"}),
     defineField({name: "featured", title: "Featured", type: "boolean", group: "publishing", initialValue: false}),
     defineField({name: "readingTime", title: "Reading time (minutes)", type: "number", group: "publishing", validation: (rule) => rule.min(1).integer()}),

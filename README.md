@@ -45,3 +45,30 @@ npm run studio:build
 ```
 
 `npm run studio:deploy` deploys the Studio to Sanity hosting. Run it only when you are ready to publish the Studio; it is not part of the website deployment.
+
+## Verification and deployment
+
+Use Node.js 24 and `npm ci`. Run `npm run lint`, `npm run typecheck`, and `npm test`.
+The GitHub Actions workflow also validates and builds Studio, builds the site, and runs
+Playwright against local Sanity documents. To reproduce the web checks in Bash:
+
+```bash
+npx playwright install chromium
+(
+  export NEXT_PUBLIC_SANITY_PROJECT_ID=fixture1 NEXT_PUBLIC_SANITY_DATASET=test
+  export NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100
+  export NODE_OPTIONS="--import=$PWD/tests/sanity-fixture.mjs"
+  npm run build && npm run test:e2e
+)
+```
+
+The test preload evaluates the website's GROQ locally with groq-js. It cannot verify
+Sanity access, CDN responses, or the contents of a deployed dataset. Never deploy
+the fixture build. Use a clean checkout and real environment values in Vercel.
+Check the canonical origin, sitemap, article images, author and tag links on a
+preview before approving production. Allow for the five-minute revalidation
+interval when verifying newly published articles.
+
+The site lists article documents with published status, a publication date at or
+before the current time, and resolvable author and category slugs. Existing content
+without a publication date needs an editorial date before it can appear.

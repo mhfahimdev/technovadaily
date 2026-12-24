@@ -7,16 +7,17 @@ export function generateStaticParams() { return categories.map((category) => ({ 
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const category = categories.find((item) => item.slug === slug);
+  const articles = await getArticlesByCategory(slug);
+  const category = articles[0]?.category ?? categories.find((item) => item.slug === slug);
   if (!category) return {};
   return { title: category.title, description: `Latest ${category.title} articles from TechNovaDaily.`, alternates: { canonical: `/category/${category.slug}` }, openGraph: { title: category.title, url: `/category/${category.slug}` } };
 }
 
 export default async function CategoryPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ page?: string; sort?: string }> }) {
   const { slug } = await params;
-  const category = categories.find((item) => item.slug === slug);
+  const articles = await getArticlesByCategory(slug);
+  const category = articles[0]?.category ?? categories.find((item) => item.slug === slug);
   if (!category) notFound();
   const query = await searchParams;
-  const articles = await getArticlesByCategory(slug);
-  return <ArticleListing title={category.title} description={`${articles.length} published ${articles.length === 1 ? "article" : "articles"}`} articles={articles} page={Number(query.page ?? 1)} sort={query.sort ?? "newest"} base={`/category/${slug}`} />;
+  return <ArticleListing title={category.title} description={`${articles.length} published ${articles.length === 1 ? "article" : "articles"}`} articles={articles} page={Number(query.page ?? 1)} sort={query.sort === "oldest" ? "oldest" : "newest"} base={`/category/${slug}`} />;
 }
