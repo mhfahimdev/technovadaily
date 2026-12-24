@@ -1,19 +1,36 @@
+import { Credit } from "./Cover";
+import { frame, external } from "@/lib/media";
 import Image from "next/image";
 import { PortableText, toPlainText } from "@portabletext/react";
 import { headingId, type ArticleBlock, type ArticleImage } from "@/lib/articles";
 
 export function Figure({ image }: { image: ArticleImage }) {
-  if (!image.url?.startsWith("https://cdn.sanity.io/images/") || !image.width || !image.height) return null;
+  const photo = frame(image, false);
+  if (!photo) return null;
   return (
     <figure className="my-6">
-      <Image src={image.url} alt={image.alt ?? ""} width={image.width} height={image.height}
+      <Image {...photo} alt={image.alt ?? ""}
         sizes="(max-width: 800px) 94vw, 768px" className="h-auto rounded-xl" />
-      {image.caption && <figcaption className="mt-2 text-sm">{image.caption}</figcaption>}
+      <Credit image={image} />
     </figure>
   );
 }
 
 export default function ArticleBody({ body = [] }: { body?: ArticleBlock[] | null }) {
+  const linked = (body ?? []).map(block => {
+    if (block._type !== "block") return block;
+    const markDefs = [...(block.markDefs ?? [])];
+    const children = block.children.flatMap((span, index) => {
+      if (span._type !== "span" || typeof span.text !== "string" || span.marks?.length || !span.text.includes("http")) return [span];
+      return span.text.split(/(https?:\/\/[^\s<>"]*[^\s<>".,;:)!?])/gi).map((text: string, part: number) => {
+        const key = "url-" + index + "-" + part;
+        const href = part % 2 && external(text);
+        if (href) markDefs.push({_key:key, _type:"link", href});
+        return {...span, text, _key:key, marks:href ? [key] : []};
+      });
+    });
+    return {...block, markDefs, children};
+  });
   const ids = new Map<string, string>();
   const used = new Set<string>();
   const headings = [];
@@ -39,7 +56,7 @@ export default function ArticleBody({ body = [] }: { body?: ArticleBlock[] | nul
       </nav>
     )}
     <div className="mt-8 space-y-5 text-lg leading-8 wrap-anywhere text-slate-800 dark:text-slate-200 [&_ol]:list-decimal [&_ul]:list-disc [&_ol]:pl-6 [&_ul]:pl-6">
-      <PortableText value={body ?? []} components={{
+      <PortableText value={linked} components={{
         types: { imageWithAlt: ({ value }) => <Figure image={value} /> },
         block: {
           h2: ({ value, children }) => <h2 id={ids.get(value._key ?? "")} className="scroll-mt-60 pt-4 text-3xl font-black">{children}</h2>,
@@ -48,7 +65,7 @@ export default function ArticleBody({ body = [] }: { body?: ArticleBlock[] | nul
         },
         marks: {
           link: ({ value, children }) => typeof value?.href === "string" && /^(https?:\/\/|mailto:)/i.test(value.href)
-            ? <a className="underline" href={value.href}>{children}</a> : <>{children}</>,
+            ? <a className="underline" rel="noopener noreferrer" href={value.href}>{children}</a> : <>{children}</>,
         },
       }} />
     </div>

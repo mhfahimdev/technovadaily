@@ -1,4 +1,6 @@
-import ArticleBody, { Figure } from "@/components/ArticleBody";
+import Cover from "@/components/Cover";
+import { frame, external } from "@/lib/media";
+import ArticleBody from "@/components/ArticleBody";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -18,13 +20,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const url = `/article/${article.slug}`;
   const title = article.seo?.title || article.title;
   const description = article.seo?.description || article.excerpt;
-  const images = article.mainImage?.url ? [article.mainImage.url] : undefined;
+  const images = [frame(article.mainImage ?? article.thumbnail)?.src || "/opengraph-image"];
   return {
     title,
     description,
     alternates: { canonical: url },
     openGraph: { type: "article", title, description, images, url, publishedTime: article.publishedAt, modifiedTime: article.updatedAt, authors: [article.authorName] },
-    twitter: { card: "summary", title, description, images },
+    twitter: { card: "summary_large_image", title, description, images },
   };
 }
 
@@ -35,7 +37,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const url = `${siteUrl}/article/${article.slug}`;
   const updated = article.updatedAt && article.updatedAt.slice(0, 10) !== article.publishedAt.slice(0, 10);
   const jsonLd = [
-    { "@context": "https://schema.org", "@type": "Article", headline: article.title, description: article.excerpt, datePublished: article.publishedAt, dateModified: article.updatedAt ?? article.publishedAt, author: { "@type": "Organization", name: article.authorName }, publisher: { "@type": "Organization", name: siteName }, mainEntityOfPage: url },
+    { "@context": "https://schema.org", "@type": "Article", headline: article.title, image: frame(article.mainImage ?? article.thumbnail)?.src || siteUrl + "/opengraph-image", description: article.excerpt, datePublished: article.publishedAt, dateModified: article.updatedAt ?? article.publishedAt, author: { "@type": "Organization", name: article.authorName }, publisher: { "@type": "Organization", name: siteName }, mainEntityOfPage: url },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
       { "@type": "ListItem", position: 2, name: article.category.title, item: `${siteUrl}/category/${article.category.slug}` },
@@ -60,8 +62,18 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           {updated && <> · Updated {formatDate(article.updatedAt!)}</>}
           {" · "}{readingMinutes(article)} min read
         </p>
-        {article.mainImage && <Figure image={article.mainImage} />}
+        <Cover lead image={article.mainImage ?? article.thumbnail} />
         <ArticleBody body={article.body} />
+        {!!article.sources?.length && <section className="mt-8 wrap-anywhere">
+          <h2 className="text-xl font-bold">References</h2>
+          <ol className="list-decimal space-y-2 pl-5">{article.sources.map(source =>
+            <li key={source._key}>
+              {external(source.url) ? <a className="underline" href={external(source.url)} rel="noopener noreferrer">{source.title}</a> : source.title}
+              {" · "}{source.publisher}
+              {source.publicationDate && " · Published " + source.publicationDate}
+              {source.accessDate && " · Accessed " + source.accessDate}
+            </li>)}</ol>
+        </section>}
         <div className="mt-10 flex flex-wrap gap-2">
           {articleTags(article).map((tag) => <Link key={tag.slug} href={`/tag/${tag.slug}`} className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold hover:text-blue-600 dark:bg-slate-800">{tag.title}</Link>)}
         </div>

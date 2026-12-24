@@ -10,6 +10,10 @@ export type ArticleImage = {
   _type: "imageWithAlt";
   url: string;
   alt: string;
+  credit?: string;
+  sourceUrl?: string;
+  crop?: {left:number; right:number; top:number; bottom:number};
+  hotspot?: {x:number; y:number};
   caption?: string;
   width: number;
   height: number;
@@ -30,8 +34,10 @@ export type Article = {
   featured?: boolean;
   readingTime?: number;
   seo?: { title?: string; description?: string };
+  thumbnail?: ArticleImage;
   mainImage?: ArticleImage;
   updatedAt?: string;
+  sources?: { _key:string; title:string; publisher:string; url:string; publicationDate?:string; accessDate?:string }[];
   body?: ArticleBlock[];
 };
 
@@ -46,7 +52,7 @@ export const categories: Category[] = [
   { title: "Future Tech", slug: "future-tech" },
 ];
 
-async function query<T>(groq: string, params: Record<string, string> = {}): Promise<T> {
+export async function query<T>(groq: string, params: Record<string, string> = {}): Promise<T> {
   const { projectId, dataset } = getSanityConfig();
   const url = new URL(`https://${projectId}.apicdn.sanity.io/v2024-01-01/data/query/${dataset}`);
   url.searchParams.set("perspective", "published");
@@ -66,7 +72,7 @@ const published = `_type == "article" && status == "published" &&
   dateTime(publishedAt) <= dateTime(now()) && defined(slug.current) &&
   defined(author->slug.current) && defined(category->slug.current)`;
 
-const imageFields = `_type, _key, alt, caption, "url": asset->url,
+export const imageFields = `_type, _key, alt, caption, credit, sourceUrl, crop, hotspot, "url": asset->url,
   "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height`;
 
 const articleFields = `
@@ -83,6 +89,7 @@ const articleFields = `
   "authorBio": author->bio,
   "tags": tags[defined(@->slug.current) && defined(@->title)]->{title, "slug": slug.current},
   featured, readingTime,
+  mainImage { ${imageFields} }, thumbnail { ${imageFields} },
   "updatedAt": coalesce(updatedAt, _updatedAt)
 `;
 
@@ -101,8 +108,7 @@ export function getArticlesByCategory(slug: string) {
 
 export async function getArticle(slug: string) {
   const articles = await query<Article[]>(
-    `*[${published} && slug.current == $slug][0...1] { ${articleFields}, seo,
-      mainImage { ${imageFields} },
+    `*[${published} && slug.current == $slug][0...1] { ${articleFields}, seo, sources[]{_key,title,publisher,url,publicationDate,accessDate},
       body[]{..., _type == "imageWithAlt" => { ${imageFields} }}
     }`,
     { slug },

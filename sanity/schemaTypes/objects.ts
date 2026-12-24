@@ -33,6 +33,8 @@ export const imageWithAlt = defineType({
       type: "string",
       validation: (rule) => rule.required(),
     }),
+    defineField({name: "credit", type: "string"}),
+    defineField({name: "sourceUrl", type: "url", validation: rule => rule.uri({scheme:["https","http"]})}),
     defineField({name: "caption", title: "Caption", type: "string"}),
   ],
 });
