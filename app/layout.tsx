@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
-import { siteDescription, siteLogo, siteName, siteOgImage, siteUrl } from "@/lib/site";
+import { indexable, siteDescription, siteLogo, siteName, siteOgImage, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  robots: indexable ? undefined : { index: false, follow: false },
   metadataBase: new URL(siteUrl),
   title: { default: `${siteName} — Explore Technology. Discover Tomorrow.`, template: `%s | ${siteName}` },
   description: siteDescription,
