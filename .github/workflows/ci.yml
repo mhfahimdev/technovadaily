@@ -38,3 +38,12 @@ jobs:
         run: |
           npm run build
           npm run test:e2e
+      - name: Measure mobile fixture homepage
+        if: github.event_name == 'pull_request'
+        run: |
+          NODE_OPTIONS="--import=$GITHUB_WORKSPACE/tests/sanity-fixture.mjs" npm run start -- --hostname 127.0.0.1 --port 3100 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl --retry 12 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3100/ -o /dev/null
+          npx --yes lighthouse@13.0.1 http://127.0.0.1:3100/ --chrome-flags="--headless" --output=json --output-path="$RUNNER_TEMP/lab.json" --quiet
+          node -e 'const r=require(process.env.RUNNER_TEMP+"/lab.json"); for(const c of Object.values(r.categories)) console.log(c.title,c.score); for(const k of ["largest-contentful-paint","cumulative-layout-shift","total-blocking-time"]) console.log(k,r.audits[k].numericValue); for(const a of Object.values(r.audits)) if(a.score!==null && a.score<0.9) console.log(a.id,a.displayValue)'

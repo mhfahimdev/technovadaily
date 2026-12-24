@@ -37,7 +37,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const url = `${siteUrl}/article/${article.slug}`;
   const updated = article.updatedAt && article.updatedAt.slice(0, 10) !== article.publishedAt.slice(0, 10);
   const jsonLd = [
-    { "@context": "https://schema.org", "@type": "Article", headline: article.title, description: article.excerpt, datePublished: article.publishedAt, dateModified: article.updatedAt ?? article.publishedAt, author: { "@type": "Organization", name: article.authorName }, publisher: { "@type": "Organization", name: siteName }, mainEntityOfPage: url },
+    { "@context": "https://schema.org", "@type": "Article", headline: article.title, image: frame(article.mainImage ?? article.thumbnail)?.src || siteUrl + "/opengraph-image", description: article.excerpt, datePublished: article.publishedAt, dateModified: article.updatedAt ?? article.publishedAt, author: { "@type": "Organization", name: article.authorName }, publisher: { "@type": "Organization", name: siteName }, mainEntityOfPage: url },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
       { "@type": "ListItem", position: 2, name: article.category.title, item: `${siteUrl}/category/${article.category.slug}` },
