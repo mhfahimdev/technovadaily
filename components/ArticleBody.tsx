@@ -21,8 +21,8 @@ export default function ArticleBody({ body = [] }: { body?: ArticleBlock[] | nul
     if (block._type !== "block") return block;
     const markDefs = [...(block.markDefs ?? [])];
     const children = block.children.flatMap((span, index) => {
-      if (span._type !== "span" || span.marks?.length || !span.text.includes("http")) return [span];
-      return span.text.split(/(https?:\/\/[^\s<>"]*[^\s<>".,;:)!?])/gi).map((text, part) => {
+      if (span._type !== "span" || typeof span.text !== "string" || span.marks?.length || !span.text.includes("http")) return [span];
+      return span.text.split(/(https?:\/\/[^\s<>"]*[^\s<>".,;:)!?])/gi).map((text: string, part: number) => {
         const key = "url-" + index + "-" + part;
         const href = part % 2 && external(text);
         if (href) markDefs.push({_key:key, _type:"link", href});
