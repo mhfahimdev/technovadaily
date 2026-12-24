@@ -52,7 +52,7 @@ export const categories: Category[] = [
   { title: "Future Tech", slug: "future-tech" },
 ];
 
-async function query<T>(groq: string, params: Record<string, string> = {}): Promise<T> {
+export async function query<T>(groq: string, params: Record<string, string> = {}): Promise<T> {
   const { projectId, dataset } = getSanityConfig();
   const url = new URL(`https://${projectId}.apicdn.sanity.io/v2024-01-01/data/query/${dataset}`);
   url.searchParams.set("perspective", "published");
@@ -72,7 +72,7 @@ const published = `_type == "article" && status == "published" &&
   dateTime(publishedAt) <= dateTime(now()) && defined(slug.current) &&
   defined(author->slug.current) && defined(category->slug.current)`;
 
-const imageFields = `_type, _key, alt, caption, credit, sourceUrl, crop, hotspot, "url": asset->url,
+export const imageFields = `_type, _key, alt, caption, credit, sourceUrl, crop, hotspot, "url": asset->url,
   "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height`;
 
 const articleFields = `

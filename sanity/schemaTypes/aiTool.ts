@@ -1,3 +1,4 @@
+import {types} from "../../lib/tool-options";
 import {defineField, defineType} from "sanity";
 import {bodyField, slugField, statusField} from "./objects";
 
@@ -20,10 +21,17 @@ export const aiTool = defineType({
           {title: "Free", value: "free"},
           {title: "Freemium", value: "freemium"},
           {title: "Paid", value: "paid"},
+          {title: "Custom pricing", value:"custom"},
           {title: "Free trial", value: "trial"},
         ],
       },
     }),
+    defineField({name:"toolCategory", type:"string", options:{list:types}}),
+    defineField({name:"platforms", type:"array", of:[{type:"string"}]}),
+    defineField({name:"pros", type:"array", of:[{type:"string"}]}),
+    defineField({name:"cons", type:"array", of:[{type:"string"}]}),
+    defineField({name:"verified", title:"Last verified", type:"date"}),
+    defineField({name:"disclosure", title:"Affiliate disclosure", type:"text"}),
     defineField({name: "features", title: "Features", type: "array", of: [{type: "string"}]}),
     defineField({name: "useCases", title: "Use cases", type: "array", of: [{type: "string"}]}),
     {...bodyField, title: "Details"},

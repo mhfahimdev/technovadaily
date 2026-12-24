@@ -17,6 +17,7 @@ export default function Footer() {
           </p>
         </div>
         <nav className="grid grid-cols-2 gap-2 text-sm">
+          <Link href="/ai-tools" className="font-bold text-blue-600">Tools directory</Link>
           {categories.map((category) => (
             <Link key={category.slug} href={`/category/${category.slug}`} className="hover:text-blue-600">
               {category.title}

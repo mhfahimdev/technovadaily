@@ -10,6 +10,7 @@ export default function Header() {
           Tech<span className="text-blue-600">Nova</span>Daily
         </Link>
         <nav className="order-3 flex w-full flex-wrap gap-x-4 gap-y-2 text-sm font-medium text-slate-700 md:order-2 md:w-auto md:flex-1 dark:text-slate-200">
+          <Link href="/ai-tools" className="font-bold text-blue-600">Tools directory</Link>
           {categories.map((category) => (
             <Link key={category.slug} href={`/category/${category.slug}`} className="hover:text-blue-600">
               {category.title}
