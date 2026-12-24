@@ -72,3 +72,9 @@ interval when verifying newly published articles.
 The site lists article documents with published status, a publication date at or
 before the current time, and resolvable author and category slugs. Existing content
 without a publication date needs an editorial date before it can appear.
+
+## Production review
+
+Use Node 24 and npm ci for CI parity. See [deployment and environment setup](DEPLOYMENT.md), [release gates](PRODUCTION_CHECKLIST.md), [article review](EDITORIAL_AUDIT.md) and [QA results](QA_REPORT.md). Contact uses Resend and a shared Upstash Redis limiter. Analytics is optional and consent gated. Kit remains hosted. /ai-tools lists published tool documents separately from /category/ai-tools.
+
+Install Chromium, Firefox and WebKit with `npx playwright install --with-deps chromium firefox webkit`. Use the environment and NODE_OPTIONS preload from .github/workflows/ci.yml only for fixture build and browser tests. Never run the fixture against the deployed site. PR CI also measures the local fixture homepage with Lighthouse.

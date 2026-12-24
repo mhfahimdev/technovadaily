@@ -4,6 +4,12 @@ import { evaluate, parse } from "groq-js";
 const reference = (_ref) => ({ _type: "reference", _ref });
 const slug = (current) => ({ current, _type: "slug" });
 const dataset = [
+  ...Array.from({length:13},(_,i)=>({
+    _id:"tool"+i, _type:"aiTool", title:"Fixture "+i, slug:slug("tool"+i),
+    status:"published",publishedAt:"2024-01-01T00:00:00Z",excerpt:"Test listing",
+    toolCategory:"Coding", platforms:["Web"], pricing:i?"paid":"free", featured:i===0,
+    website:"https://example.invalid/",
+  })),
   { _id: "author", _type: "author", name: "Ada Editor", slug: slug("ada") },
   { _id: "guides", _type: "category", title: "Guides", slug: slug("guides") },
   { _id: "labs", _type: "category", title: "Labs", slug: slug("labs") },
@@ -14,6 +20,7 @@ const dataset = [
     publishedAt: id === "future" ? "2099-01-01T00:00:00Z" : "2024-01-01T00:00:00Z",
     category: reference(id === "lab" ? "labs" : "guides"), author: reference("author"),
     tags: [reference("tag")], seo: { title: `Research ${id}` }, readingTime: 4,
+    sources:[{_key:"reference",title:"Fixture reference",url:"https://example.invalid/source",publisher:"Fixture"}],
     body: ["h2", "normal", "h2"].map((style, i) => ({
       _type: "block", style, _key: String(i),
       children: [{ _type: "span", _key: "s", text: "Findings", marks: ["strong"] }],

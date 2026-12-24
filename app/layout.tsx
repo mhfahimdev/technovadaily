@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import Metrics from "@/components/Metrics";
 import type { Metadata } from "next";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
@@ -6,12 +8,13 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   robots: indexable ? undefined : { index: false, follow: false },
+  referrer: "strict-origin",
   metadataBase: new URL(siteUrl),
   title: { default: `${siteName} — Explore Technology. Discover Tomorrow.`, template: `%s | ${siteName}` },
   description: siteDescription,
   alternates: { canonical: "/" },
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/favicon.svg", shortcut: "/favicon.svg", apple: "/favicon.svg" },
+  icons: { icon: "/favicon.svg", shortcut: "/favicon.svg", apple: "/apple-icon" },
   openGraph: {
     type: "website",
     siteName,
@@ -40,9 +43,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization).replace(/</g, "\\u003c") }} />
         <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:z-20 focus:bg-white focus:p-3 focus:text-black">Skip to content</a>
+        {process.env.NEXT_PUBLIC_GA_ID && <script dangerouslySetInnerHTML={{__html:"window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)}"}} />}
         <Header />
         <main id="content" className="mx-auto max-w-6xl px-4">{children}</main>
         <Footer />
+        <Suspense fallback={null}><Metrics /></Suspense>
       </body>
     </html>
   );

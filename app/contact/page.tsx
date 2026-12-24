@@ -1,3 +1,4 @@
+import Contact from "@/components/Contact";
 import type { Metadata } from "next";
 export const metadata: Metadata = { title: "Contact", alternates: { canonical: "/contact" } };
 export default function Page() {
@@ -8,6 +9,7 @@ export default function Page() {
         <p>{"For editorial questions, corrections and partnership enquiries, please contact the TechNovaDaily Editorial Team."}</p>
         <p>{"Corrections matter to us. If you spot an error, tell us the article title and what should be checked."}</p>
       </div>
+      <Contact />
     </div>
   );
 }
