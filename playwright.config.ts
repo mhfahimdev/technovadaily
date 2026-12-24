@@ -1,6 +1,11 @@
 import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
+  projects: process.env.PLAYWRIGHT_CHROMIUM_PATH ? undefined : [
+    {name:"chromium",use:{browserName:"chromium"}},
+    {name:"firefox",use:{browserName:"firefox"}},
+    {name:"webkit",use:{browserName:"webkit"}},
+  ],
   testDir: "./tests/e2e",
   timeout: 60_000,
   use: {

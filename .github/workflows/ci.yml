@@ -7,6 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
+      NEXT_PUBLIC_VERCEL_METRICS: "1"
       NEXT_TELEMETRY_DISABLED: "1"
       SANITY_CLI_TELEMETRY_DISABLED: "1"
       NEXT_PUBLIC_SANITY_PROJECT_ID: fixture1
@@ -30,7 +31,7 @@ jobs:
       - run: npm test
       - run: npm run studio:check
       - run: npm run studio:build
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
       - name: Build and exercise local CMS content
         env:
           NODE_OPTIONS: --import=${{ github.workspace }}/tests/sanity-fixture.mjs
