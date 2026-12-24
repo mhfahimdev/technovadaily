@@ -1,11 +1,17 @@
 "use client";
+import { metric } from "./Metrics";
+
 
 import { useActionState, useState } from "react";
 import { categories, limits } from "@/lib/contact";
 import { submit } from "@/app/contact/actions";
 
 export default function Contact() {
-  const [state, action, pending] = useActionState(submit, "");
+  const [state, action, pending] = useActionState(async (previous:string, form:FormData) => {
+    const result = await submit(previous, form);
+    if (result === "accepted") metric("contact_complete");
+    return result;
+  }, "");
   const [values, setValues] = useState<Record<string,string>>({});
   if (state === "accepted") return <p role="status" className="py-6">Thank you. Our email provider accepted your enquiry for delivery.</p>;
   const style = "mt-1 block w-full rounded-xl border border-slate-400 bg-white p-3 dark:bg-slate-900";

@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import Metrics from "@/components/Metrics";
 import type { Metadata } from "next";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
@@ -43,6 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         <main id="content" className="mx-auto max-w-6xl px-4">{children}</main>
         <Footer />
+        <Suspense fallback={null}><Metrics /></Suspense>
       </body>
     </html>
   );
