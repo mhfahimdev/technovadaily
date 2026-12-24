@@ -8,6 +8,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   robots: indexable ? undefined : { index: false, follow: false },
+  referrer: "strict-origin",
   metadataBase: new URL(siteUrl),
   title: { default: `${siteName} — Explore Technology. Discover Tomorrow.`, template: `%s | ${siteName}` },
   description: siteDescription,

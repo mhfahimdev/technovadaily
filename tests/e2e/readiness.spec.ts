@@ -68,3 +68,43 @@ test("consent gates metrics and excludes search content",async({page})=>{
   expect(await queue()).not.toContain("private-query");
   expect((await queue()).match(/pageview/g)).toHaveLength(1);
 });
+
+test("search category, article sorting and share targets",async({page})=>{
+  await page.goto("/search?q=AI");
+  await page.getByLabel("Category",{exact:true}).selectOption("guides");
+  await page.locator("main form button").click();
+  await expect(page).toHaveURL(/category=guides/);
+  await expect(page.locator('main a[href="/article/lab"]')).toHaveCount(0);
+  await expect(page.locator('main a[href="/article/guide"]')).toBeVisible();
+  await page.goto("/category/guides");
+  await page.locator("#sort").selectOption("oldest");
+  await page.getByRole("button",{name:"Apply"}).click();
+  await expect(page).toHaveURL(/sort=oldest/);
+  await page.goto("/article/guide");
+  await expect(page.locator("[data-share]")).toHaveCount(4);
+  for(const href of await page.locator("[data-share]").evaluateAll(nodes=>nodes.map(a=>a.getAttribute("href")!))){
+    expect(decodeURIComponent(href)).toContain("/article/guide");
+  }
+});
+
+test("analytics records event names without sending to a provider",async({page})=>{
+  test.skip(process.env.NEXT_PUBLIC_VERCEL_METRICS!=="1","Analytics disabled");
+  await page.addInitScript(()=>localStorage.setItem("metrics","yes"));
+  await page.route("**/_vercel/**",r=>r.fulfill({contentType:"application/javascript",body:""}));
+  const events=()=>page.evaluate(()=>JSON.stringify((window as Window & {vaq?:unknown[]}).vaq??[]));
+  for(const [url,event,selector,action] of [
+    ["/article/guide","article_view","[data-share]","share_click"],
+    ["/category/guides","category_visit","main a[href*='kit.com']","newsletter_click"],
+    ["/article/guide","article_view","a[href*='example.invalid']","outbound_click"],
+    ["/ai-tools/tool0","pageview","[data-tool]","tool_click"],
+  ]){
+    await page.goto(url);
+    await expect.poll(events).toContain(event);
+    await page.locator(selector).first().evaluate(node=>{
+      node.addEventListener("click",e=>e.preventDefault(),{once:true});
+      node.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true}));
+    });
+    await expect.poll(events).toContain(action);
+    expect(await events()).not.toContain("example.invalid");
+  }
+});

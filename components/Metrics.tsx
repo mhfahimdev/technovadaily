@@ -23,14 +23,16 @@ export default function Metrics() {
   const path = usePathname();
   const query = useSearchParams();
   const previous = useRef("");
+  const started = useRef(false);
   useEffect(()=>{
     function init(){
-      if (localStorage.getItem("metrics")!=="yes" || navigator.doNotTrack==="1") return;
+      if (started.current || localStorage.getItem("metrics")!=="yes" || navigator.doNotTrack==="1") return;
+      started.current=true;
       const client=window as Client;
       if (vercel) {
         client.va ??= (...args)=>(client.vaq ??= []).push(args);
         client.si ??= (...args)=>(client.siq ??= []).push(args);
-        const strip = (event:{url:string})=>({...event,url:event.url.split(/[?#]/)[0]});
+        const strip = (event:{url:string})=>({...event,url:event.url?.split(/[?#]/)[0]});
         client.va("beforeSend",strip);
         client.si("beforeSend",strip);
       }
