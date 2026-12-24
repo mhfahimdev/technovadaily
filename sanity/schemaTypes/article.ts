@@ -15,6 +15,7 @@ export const article = defineType({
     {...slugField(), group: "content"},
     defineField({name: "excerpt", title: "Excerpt", type: "text", rows: 3, group: "content", validation: (rule) => rule.required().max(320)}),
     defineField({name: "mainImage", title: "Main image", type: "imageWithAlt", group: "content"}),
+    defineField({name: "thumbnail", type: "imageWithAlt", group: "content"}),
     {...bodyField, group: "content"},
     defineField({name: "author", title: "Author", type: "reference", to: [{type: "author"}], group: "content", validation: (rule) => rule.required()}),
     defineField({name: "category", title: "Category", type: "reference", to: [{type: "category"}], group: "content", validation: (rule) => rule.required()}),

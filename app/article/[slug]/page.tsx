@@ -1,4 +1,6 @@
-import ArticleBody, { Figure } from "@/components/ArticleBody";
+import Cover from "@/components/Cover";
+import { frame } from "@/lib/media";
+import ArticleBody from "@/components/ArticleBody";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -18,13 +20,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const url = `/article/${article.slug}`;
   const title = article.seo?.title || article.title;
   const description = article.seo?.description || article.excerpt;
-  const images = article.mainImage?.url ? [article.mainImage.url] : undefined;
+  const images = [frame(article.mainImage ?? article.thumbnail)?.src || "/opengraph-image"];
   return {
     title,
     description,
     alternates: { canonical: url },
     openGraph: { type: "article", title, description, images, url, publishedTime: article.publishedAt, modifiedTime: article.updatedAt, authors: [article.authorName] },
-    twitter: { card: "summary", title, description, images },
+    twitter: { card: "summary_large_image", title, description, images },
   };
 }
 
@@ -60,7 +62,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           {updated && <> · Updated {formatDate(article.updatedAt!)}</>}
           {" · "}{readingMinutes(article)} min read
         </p>
-        {article.mainImage && <Figure image={article.mainImage} />}
+        <Cover lead image={article.mainImage ?? article.thumbnail} />
         <ArticleBody body={article.body} />
         <div className="mt-10 flex flex-wrap gap-2">
           {articleTags(article).map((tag) => <Link key={tag.slug} href={`/tag/${tag.slug}`} className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold hover:text-blue-600 dark:bg-slate-800">{tag.title}</Link>)}

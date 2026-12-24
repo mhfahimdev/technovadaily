@@ -1,14 +1,17 @@
+import { Credit } from "./Cover";
+import { frame } from "@/lib/media";
 import Image from "next/image";
 import { PortableText, toPlainText } from "@portabletext/react";
 import { headingId, type ArticleBlock, type ArticleImage } from "@/lib/articles";
 
 export function Figure({ image }: { image: ArticleImage }) {
-  if (!image.url?.startsWith("https://cdn.sanity.io/images/") || !image.width || !image.height) return null;
+  const photo = frame(image, false);
+  if (!photo) return null;
   return (
     <figure className="my-6">
-      <Image src={image.url} alt={image.alt ?? ""} width={image.width} height={image.height}
+      <Image {...photo} alt={image.alt ?? ""}
         sizes="(max-width: 800px) 94vw, 768px" className="h-auto rounded-xl" />
-      {image.caption && <figcaption className="mt-2 text-sm">{image.caption}</figcaption>}
+      <Credit image={image} />
     </figure>
   );
 }
