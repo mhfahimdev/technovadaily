@@ -1,3 +1,4 @@
+import Link from "next/link";
 export default function Newsletter() {
   return (
     <section className="rounded-3xl bg-blue-600 px-6 py-10 text-center text-white">
@@ -13,7 +14,7 @@ export default function Newsletter() {
       >
         Join free
       </a>
-      <p className="mt-4 text-sm">Sign up on Kit. Unsubscribe anytime. <a className="underline" href="/privacy">Privacy policy</a></p>
+      <p className="mt-4 text-sm">Sign up on Kit. Unsubscribe anytime. <Link className="underline" href="/privacy">Privacy policy</Link></p>
     </section>
   );
 }

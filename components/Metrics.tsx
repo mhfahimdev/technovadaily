@@ -10,8 +10,7 @@ const ga = id && /^G-[A-Z0-9]+$/.test(id);
 type Queue = (...args: unknown[]) => void;
 type Client = Window & {va?:Queue; vaq?:unknown[]; si?:Queue; siq?:unknown[]; dataLayer?:unknown[]};
 function google(...args: unknown[]) {
-  const client = window as Client;
-  (client.dataLayer ??= []).push((function (...values:unknown[]) { void values; return arguments; })(...args));
+  (window as Client & {gtag?:Queue}).gtag?.(...args);
 }
 export function metric(name:string) {
   if (!document.documentElement.hasAttribute("data-metrics")) return;

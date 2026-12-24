@@ -42,6 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization).replace(/</g, "\\u003c") }} />
         <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:z-20 focus:bg-white focus:p-3 focus:text-black">Skip to content</a>
+        {process.env.NEXT_PUBLIC_GA_ID && <script dangerouslySetInnerHTML={{__html:"window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)}"}} />}
         <Header />
         <main id="content" className="mx-auto max-w-6xl px-4">{children}</main>
         <Footer />
