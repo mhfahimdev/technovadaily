@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description: siteDescription,
   alternates: { canonical: "/" },
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/favicon.svg", shortcut: "/favicon.svg", apple: "/favicon.svg" },
+  icons: { icon: "/favicon.svg", shortcut: "/favicon.svg", apple: "/apple-icon" },
   openGraph: {
     type: "website",
     siteName,

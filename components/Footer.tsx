@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { categories } from "@/lib/articles";
 
@@ -7,7 +8,7 @@ export default function Footer() {
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-3">
         <div>
           <p className="text-xl font-black text-slate-900 dark:text-white">
-            Tech<span className="text-blue-600">Nova</span>Daily
+            <Image className="mr-2 inline-block" src="/favicon.svg" width={32} height={32} alt="" />TechNova<span className="text-blue-600 dark:text-blue-400">Daily</span>
           </p>
           <p className="mt-2 text-slate-600 dark:text-slate-300">
             Explore Technology. Discover Tomorrow.
