@@ -1,0 +1,35 @@
+name: Verify publication
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      SANITY_CLI_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_SANITY_PROJECT_ID: fixture1
+      NEXT_PUBLIC_SANITY_DATASET: test
+      NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3100
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run studio:check
+      - run: npm run studio:build
+      - run: npx playwright install --with-deps chromium
+      - name: Build and exercise local CMS content
+        env:
+          NODE_OPTIONS: --import=${{ github.workspace }}/tests/sanity-fixture.mjs
+        run: |
+          npm run build
+          npm run test:e2e

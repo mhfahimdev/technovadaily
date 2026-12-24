@@ -16,6 +16,8 @@
     "studio:check": "sanity schemas validate"
   },
   "dependencies": {
+    "@portabletext/react": "^8.0.3",
+    "@portabletext/types": "^4.0.3",
     "next": "^16.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
@@ -29,6 +31,7 @@
     "@types/react-dom": "^19.0.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
+    "groq-js": "^2.0.4",
     "sanity": "^7.1.0",
     "styled-components": "^6.7.0",
     "tailwindcss": "^4.0.0",

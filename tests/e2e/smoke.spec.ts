@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("homepage shows the brand, lead story and categories", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Explore Technology. Discover Tomorrow." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Explore Technology. Discover Tomorrow." })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Latest articles" })).toBeVisible();
   await expect(page.getByRole("link", { name: "AI News" }).first()).toBeVisible();
 });
@@ -39,7 +39,7 @@ test("unknown page shows the custom 404", async ({ page }) => {
 test("mobile homepage has no horizontal overflow", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Explore Technology. Discover Tomorrow." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Explore Technology. Discover Tomorrow." })).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);
 });

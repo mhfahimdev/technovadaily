@@ -3,14 +3,29 @@ import { notFound } from "next/navigation";
 import ArticleCard from "@/components/ArticleCard";
 import { getArticles } from "@/lib/articles";
 
-const author = { name: "TechNovaDaily Editorial Team", slug: "technovadaily-editorial-team", bio: "The editorial team behind TechNovaDaily: clear, practical coverage of artificial intelligence, technology, gadgets and future tech, without hype or fake reviews." };
+const team = { name: "TechNovaDaily Editorial Team", slug: "technovadaily-editorial-team", bio: "The editorial team behind TechNovaDaily: clear, practical coverage of artificial intelligence, technology, gadgets and future tech, without hype or fake reviews." };
 
-export function generateStaticParams() { return [{ slug: author.slug }]; }
-export const metadata: Metadata = { title: author.name, description: author.bio, alternates: { canonical: `/author/${author.slug}` } };
+export function generateStaticParams() { return [{ slug: team.slug }]; }
+async function loadAuthor(slug: string) {
+  const articles = (await getArticles()).filter((article) => article.authorSlug === slug);
+  const first = articles[0];
+  if (!first && slug !== team.slug) notFound();
+  return {
+    name: first?.authorName ?? team.name,
+    bio: first?.authorBio || (slug === team.slug ? team.bio : undefined),
+    articles,
+  };
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const author = await loadAuthor(slug);
+  return { title: author.name, description: author.bio, alternates: { canonical: `/author/${slug}` } };
+}
 
 export default async function AuthorPage({ params }: { params: Promise<{ slug: string }> }) {
-  if ((await params).slug !== author.slug) notFound();
-  const articles = (await getArticles()).filter((article) => article.authorSlug === author.slug);
+  const author = await loadAuthor((await params).slug);
+  const { articles } = author;
   return (
     <div className="py-10">
       <h1 className="text-4xl font-black">{author.name}</h1>

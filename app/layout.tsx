@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
-import { siteDescription, siteLogo, siteName, siteOgImage, siteUrl } from "@/lib/site";
+import { indexable, siteDescription, siteLogo, siteName, siteOgImage, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  robots: indexable ? undefined : { index: false, follow: false },
   metadataBase: new URL(siteUrl),
   title: { default: `${siteName} — Explore Technology. Discover Tomorrow.`, template: `%s | ${siteName}` },
   description: siteDescription,
@@ -37,9 +38,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning>
       <body className="bg-white text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization).replace(/</g, "\\u003c") }} />
+        <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:z-20 focus:bg-white focus:p-3 focus:text-black">Skip to content</a>
         <Header />
-        <main className="mx-auto max-w-6xl px-4">{children}</main>
+        <main id="content" className="mx-auto max-w-6xl px-4">{children}</main>
         <Footer />
       </body>
     </html>

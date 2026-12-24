@@ -1,3 +1,4 @@
+import type { PortableTextBlock } from "@portabletext/types";
 import { getSanityConfig } from "./env";
 
 export type Category = {
@@ -5,11 +6,16 @@ export type Category = {
   slug: string;
 };
 
-export type ArticleBlock = {
-  _key: string;
-  style?: string;
-  children?: { _key: string; text: string }[];
+export type ArticleImage = {
+  _type: "imageWithAlt";
+  url: string;
+  alt: string;
+  caption?: string;
+  width: number;
+  height: number;
 };
+
+export type ArticleBlock = (PortableTextBlock & { _type: "block" }) | ArticleImage;
 
 export type Article = {
   title: string;
@@ -19,6 +25,12 @@ export type Article = {
   category: Category;
   authorName: string;
   authorSlug: string;
+  authorBio?: string;
+  tags?: Tag[];
+  featured?: boolean;
+  readingTime?: number;
+  seo?: { title?: string; description?: string };
+  mainImage?: ArticleImage;
   updatedAt?: string;
   body?: ArticleBlock[];
 };
@@ -37,6 +49,7 @@ export const categories: Category[] = [
 async function query<T>(groq: string, params: Record<string, string> = {}): Promise<T> {
   const { projectId, dataset } = getSanityConfig();
   const url = new URL(`https://${projectId}.apicdn.sanity.io/v2024-01-01/data/query/${dataset}`);
+  url.searchParams.set("perspective", "published");
   url.searchParams.set("query", groq);
   for (const [name, value] of Object.entries(params)) {
     url.searchParams.set(`$${name}`, JSON.stringify(value));
@@ -49,6 +62,13 @@ async function query<T>(groq: string, params: Record<string, string> = {}): Prom
   return data.result;
 }
 
+const published = `_type == "article" && status == "published" &&
+  dateTime(publishedAt) <= dateTime(now()) && defined(slug.current) &&
+  defined(author->slug.current) && defined(category->slug.current)`;
+
+const imageFields = `_type, _key, alt, caption, "url": asset->url,
+  "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height`;
+
 const articleFields = `
   title,
   "slug": slug.current,
@@ -60,25 +80,31 @@ const articleFields = `
   },
   "authorName": author->name,
   "authorSlug": author->slug.current,
-  "updatedAt": _updatedAt
+  "authorBio": author->bio,
+  "tags": tags[defined(@->slug.current) && defined(@->title)]->{title, "slug": slug.current},
+  featured, readingTime,
+  "updatedAt": coalesce(updatedAt, _updatedAt)
 `;
 
 export function getArticles() {
   return query<Article[]>(
-    `*[_type == "article" && status == "published"] | order(publishedAt desc) { ${articleFields} }`,
+    `*[${published}] | order(dateTime(publishedAt) desc, _id asc) { ${articleFields} }`,
   );
 }
 
 export function getArticlesByCategory(slug: string) {
   return query<Article[]>(
-    `*[_type == "article" && status == "published" && category->slug.current == $slug] | order(publishedAt desc) { ${articleFields} }`,
+    `*[${published} && category->slug.current == $slug] | order(dateTime(publishedAt) desc, _id asc) { ${articleFields} }`,
     { slug },
   );
 }
 
 export async function getArticle(slug: string) {
   const articles = await query<Article[]>(
-    `*[_type == "article" && status == "published" && slug.current == $slug] { ${articleFields}, body }`,
+    `*[${published} && slug.current == $slug][0...1] { ${articleFields}, seo,
+      mainImage { ${imageFields} },
+      body[]{..., _type == "imageWithAlt" => { ${imageFields} }}
+    }`,
     { slug },
   );
   return articles[0] ?? null;
@@ -94,6 +120,7 @@ export function searchArticles(articles: Article[], term: string) {
 
 export function formatDate(date: string) {
   return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "UTC",
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -113,6 +140,7 @@ const tagRules: { tag: Tag; words: string[] }[] = [
 export const tags = tagRules.map((rule) => rule.tag);
 
 export function articleTags(article: Article): Tag[] {
+  if (article.tags?.length) return article.tags;
   const text = `${article.title} ${article.excerpt} ${article.category.title}`.toLowerCase();
   const matches = (word: string) => new RegExp(`(^|[^a-z0-9])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z0-9]|$)`).test(text);
   const found = tagRules.filter((rule) => rule.words.some(matches)).map((rule) => rule.tag);
@@ -120,7 +148,8 @@ export function articleTags(article: Article): Tag[] {
 }
 
 export function readingMinutes(article: Article) {
-  const words = (article.body ?? []).flatMap((block) => block.children ?? []).map((child) => child.text).join(" ").split(/\s+/).filter(Boolean).length;
+  if (article.readingTime) return article.readingTime;
+  const words = (article.body ?? []).flatMap((block) => block._type === "block" ? block.children : []).map((child) => child.text).join(" ").split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.ceil(words / 200));
 }
 
@@ -130,6 +159,6 @@ export function headingId(text: string) {
 
 export function paginate<T>(items: T[], page: number, perPage = 9) {
   const totalPages = Math.max(1, Math.ceil(items.length / perPage));
-  const current = Math.min(Math.max(1, page), totalPages);
+  const current = Math.min(Math.max(1, Number.isSafeInteger(page) ? page : 1), totalPages);
   return { items: items.slice((current - 1) * perPage, current * perPage), current, totalPages };
 }

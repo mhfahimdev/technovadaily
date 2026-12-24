@@ -8,9 +8,13 @@ export const metadata: Metadata = { title: "Search", alternates: { canonical: "/
 export default async function SearchPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; category?: string; page?: string }>;
+  searchParams: Promise<{ q?: string | string[]; category?: string | string[]; page?: string | string[] }>;
 }) {
-  const { q = "", category = "", page = "1" } = await searchParams;
+  const params = await searchParams;
+  const first = (value?: string | string[]) => (Array.isArray(value) ? value[0] : value) ?? "";
+  const q = first(params.q).trim();
+  const category = first(params.category);
+  const page = first(params.page);
   const found = q ? searchArticles(await getArticles(), q) : [];
   const filtered = category ? found.filter((a) => a.category.slug === category) : found;
   const result = paginate(filtered, Number(page));
@@ -19,12 +23,12 @@ export default async function SearchPage({
   return (
     <div className="py-10">
       <h1 className="text-4xl font-black">Search articles</h1>
-      <form className="mt-6 flex gap-3">
+      <form className="mt-6 flex flex-col gap-3 sm:flex-row">
         <input
-          name="q"
+          name="q" aria-label="Search articles"
           defaultValue={q}
           placeholder="Search articles…"
-          className="w-full rounded-full border border-slate-300 px-5 py-3 text-base outline-none focus:border-blue-600 dark:border-slate-700 dark:bg-slate-900"
+          className="min-w-0 w-full rounded-full border border-slate-300 px-5 py-3 text-base outline-none focus:border-blue-600 dark:border-slate-700 dark:bg-slate-900"
         />
         <select name="category" defaultValue={category} aria-label="Category" className="rounded-full border border-slate-300 px-4 py-3 dark:border-slate-700 dark:bg-slate-900">
           <option value="">All categories</option>
@@ -56,7 +60,7 @@ export default async function SearchPage({
           <ArticleCard key={article.slug} article={article} />
         ))}
       </div>
-      <Pagination base={`/search?q=${encodeURIComponent(q)}&category=${category}`} current={result.current} total={result.totalPages} />
+      <Pagination base={`/search?q=${encodeURIComponent(q)}&category=${encodeURIComponent(category)}`} current={result.current} total={result.totalPages} />
     </div>
   );
 }
