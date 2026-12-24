@@ -21,6 +21,13 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Report dependency advisories
+        run: |
+          npm audit --omit=dev || echo "Review runtime audit above"
+          npm audit || echo "Review full audit above"
+      - name: Inspect hosted signup without submitting
+        run: |
+          curl --proto '=https' --max-time 20 -LsS -o "$RUNNER_TEMP/signup.html" -w 'Kit status %{http_code}\n' https://technovadaily.kit.com/signup && grep -Eio '<form|type="email"' "$RUNNER_TEMP/signup.html" || echo "Check Kit manually"
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
