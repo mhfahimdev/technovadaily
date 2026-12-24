@@ -1,5 +1,5 @@
 import Cover from "@/components/Cover";
-import { frame } from "@/lib/media";
+import { frame, external } from "@/lib/media";
 import ArticleBody from "@/components/ArticleBody";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -64,6 +64,16 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         </p>
         <Cover lead image={article.mainImage ?? article.thumbnail} />
         <ArticleBody body={article.body} />
+        {!!article.sources?.length && <section className="mt-8 wrap-anywhere">
+          <h2 className="text-xl font-bold">References</h2>
+          <ol className="list-decimal space-y-2 pl-5">{article.sources.map(source =>
+            <li key={source._key}>
+              {external(source.url) ? <a className="underline" href={external(source.url)} rel="noopener noreferrer">{source.title}</a> : source.title}
+              {" · "}{source.publisher}
+              {source.publicationDate && " · Published " + source.publicationDate}
+              {source.accessDate && " · Accessed " + source.accessDate}
+            </li>)}</ol>
+        </section>}
         <div className="mt-10 flex flex-wrap gap-2">
           {articleTags(article).map((tag) => <Link key={tag.slug} href={`/tag/${tag.slug}`} className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold hover:text-blue-600 dark:bg-slate-800">{tag.title}</Link>)}
         </div>

@@ -37,6 +37,7 @@ export type Article = {
   thumbnail?: ArticleImage;
   mainImage?: ArticleImage;
   updatedAt?: string;
+  sources?: { _key:string; title:string; publisher:string; url:string; publicationDate?:string; accessDate?:string }[];
   body?: ArticleBlock[];
 };
 
@@ -107,7 +108,7 @@ export function getArticlesByCategory(slug: string) {
 
 export async function getArticle(slug: string) {
   const articles = await query<Article[]>(
-    `*[${published} && slug.current == $slug][0...1] { ${articleFields}, seo,
+    `*[${published} && slug.current == $slug][0...1] { ${articleFields}, seo, sources[]{_key,title,publisher,url,publicationDate,accessDate},
       body[]{..., _type == "imageWithAlt" => { ${imageFields} }}
     }`,
     { slug },
