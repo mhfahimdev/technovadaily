@@ -13,6 +13,7 @@ export default function Newsletter() {
       >
         Join free
       </a>
+      <p className="mt-4 text-sm">Sign up on Kit. Unsubscribe anytime. <a className="underline" href="/privacy">Privacy policy</a></p>
     </section>
   );
 }

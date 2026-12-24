@@ -1,3 +1,4 @@
+import Newsletter from "@/components/Newsletter";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ArticleListing from "@/components/ArticleListing";
@@ -19,5 +20,5 @@ export default async function CategoryPage({ params, searchParams }: { params: P
   const category = articles[0]?.category ?? categories.find((item) => item.slug === slug);
   if (!category) notFound();
   const query = await searchParams;
-  return <ArticleListing title={category.title} description={`${articles.length} published ${articles.length === 1 ? "article" : "articles"}`} articles={articles} page={Number(query.page ?? 1)} sort={query.sort === "oldest" ? "oldest" : "newest"} base={`/category/${slug}`} />;
+  return <><ArticleListing title={category.title} description={`${articles.length} published ${articles.length === 1 ? "article" : "articles"}`} articles={articles} page={Number(query.page ?? 1)} sort={query.sort === "oldest" ? "oldest" : "newest"} base={`/category/${slug}`} /><div className="mt-12"><Newsletter /></div></>;
 }
