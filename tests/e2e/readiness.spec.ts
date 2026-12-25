@@ -71,8 +71,8 @@ test("consent gates metrics and excludes search content",async({page})=>{
 
 test("search category, article sorting and share targets",async({page})=>{
   await page.goto("/search?q=AI");
-  await page.getByLabel("Category",{exact:true}).selectOption("guides");
-  await page.locator("main form button").click();
+  await page.getByLabel("Section",{exact:true}).selectOption("guides");
+  await page.getByRole("button",{name:"Apply"}).click();
   await expect(page).toHaveURL(/category=guides/);
   await expect(page.locator('main a[href="/article/lab"]')).toHaveCount(0);
   await expect(page.locator('main a[href="/article/guide"]')).toBeVisible();
