@@ -24,12 +24,12 @@ export default function Header() {
       <div className="bg-[#111827] px-4 py-1.5 text-center text-xs font-semibold tracking-wide text-white"><strong className="text-[#93c5fd]">Latest articles.</strong> Clear, practical AI and technology coverage, updated daily.</div>
     <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95">
       <div className="mx-auto flex min-h-14 max-w-[1240px] items-center gap-1.5 px-3 sm:gap-3 sm:px-5">
-        <Link href="/" aria-label="TechNovaDaily home" className="order-2 shrink-0 text-base sm:order-1 sm:text-2xl font-black tracking-tight text-slate-900 sm:text-2xl dark:text-white">
+        <Link href="/" aria-label="TechNovaDaily home" className="order-2 shrink-0 text-base sm:order-1 sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white">
           <span aria-hidden="true" className="mr-2 inline-flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-[11px] bg-[#2563eb] align-middle text-base font-black text-white">N</span>Tech<span className="text-[#2563eb] dark:text-[#93c5fd]">Nova</span>Daily
         </Link>
         <nav aria-label="Sections" className="ml-2 hidden flex-1 flex-wrap items-center gap-x-3.5 gap-y-1 text-sm font-medium text-slate-700 xl:flex dark:text-slate-200">
           {categories.map((category) => (
-            <Link key={category.slug} href={`/category/${category.slug}`} aria-current={pathname === `/category/${category.slug}` ? "page" : undefined} className="whitespace-nowrap hover:text-blue-600 dark:hover:text-blue-300 aria-[current=page]:font-bold aria-[current=page]:text-blue-600 dark:text-blue-300">
+            <Link key={category.slug} href={`/category/${category.slug}`} aria-current={pathname === `/category/${category.slug}` ? "page" : undefined} className="whitespace-nowrap hover:text-blue-600 dark:hover:text-blue-300 aria-[current=page]:font-bold aria-[current=page]:text-blue-600 dark:aria-[current=page]:text-blue-300">
               {category.title}
             </Link>
           ))}
