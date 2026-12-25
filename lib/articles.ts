@@ -125,10 +125,16 @@ export type SearchArticle = Pick<Article, "title" | "slug" | "excerpt" | "catego
 
 export function searchArticles<T extends Pick<Article, "title" | "excerpt" | "category">>(articles: T[], term: string) {
   const words = term.toLowerCase().split(/\s+/).filter(Boolean);
-  return articles.filter((article) => {
-    const text = `${article.title} ${article.excerpt} ${article.category.title}`.toLowerCase();
-    return words.every((word) => text.includes(word));
-  });
+  const score = (article: T) => words.reduce((total, word) => total
+    + (article.title.toLowerCase().includes(word) ? 3 : 0)
+    + (article.category.title.toLowerCase().includes(word) ? 2 : 0)
+    + (article.excerpt.toLowerCase().includes(word) ? 1 : 0), 0);
+  return articles
+    .filter((article) => {
+      const text = `${article.title} ${article.excerpt} ${article.category.title}`.toLowerCase();
+      return words.every((word) => text.includes(word));
+    })
+    .sort((a, b) => score(b) - score(a));
 }
 
 export function formatDate(date: string) {
