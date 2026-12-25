@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ArticleCard from "@/components/ArticleCard";
+import Corrections from "@/components/Corrections";
 import Newsletter from "@/components/Newsletter";
 import ShareButtons from "@/components/ShareButtons";
 import { articleTags, formatDate, getArticle, getArticles, getArticlesByCategory, readingMinutes } from "@/lib/articles";
@@ -79,9 +80,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           {articleTags(article).map((tag) => <Link key={tag.slug} href={`/tag/${tag.slug}`} className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:text-blue-600 dark:hover:text-blue-300 dark:bg-slate-800">{tag.title}</Link>)}
         </div>
         <ShareButtons title={article.title} url={url} />
-        <aside className="mt-10 rounded-2xl border border-slate-200 p-5 text-sm leading-6 text-slate-600 dark:border-slate-800 dark:text-slate-300">
-          <strong className="text-slate-900 dark:text-white">Corrections:</strong> we update articles when facts, prices or plans change and show the updated date above. Spot an error? <Link href="/contact" className="font-semibold text-blue-600 dark:text-blue-300">Contact us</Link> with the article title.
-        </aside>
+        <Corrections corrections={article.corrections} />
       </article>
       {related.length > 0 && (
         <section className="mt-16">
