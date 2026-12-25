@@ -18,17 +18,17 @@ export default async function HomePage() {
   return (
     <div className="py-8 md:py-10">
       <section className="text-center">
-        <p className="text-xs font-bold tracking-[0.2em] text-[#2563eb] uppercase">AI · Technology · Gadgets</p>
+        <p className="text-xs font-bold tracking-[0.2em] text-[#2563eb] dark:text-[#93c5fd] uppercase">AI · Technology · Gadgets</p>
         <h1 className="mx-auto mt-2 max-w-3xl text-3xl font-black tracking-tight text-[#111827] md:text-5xl dark:text-white">Explore Technology. Discover Tomorrow.</h1>
         <p className="mx-auto mt-3 max-w-2xl text-base text-slate-600 md:text-lg dark:text-slate-300">Clear, practical guides and news about artificial intelligence, gadgets, reviews and future tech.</p>
       </section>
       {lead && (
         <section className="mt-8 grid items-start gap-8 md:grid-cols-[1.9fr_1fr]">
           <div>
-            <Link href={`/category/${lead.category.slug}`} className="inline-block rounded-full bg-blue-50 px-3 py-1 text-xs font-bold tracking-wide text-[#2563eb] uppercase dark:bg-slate-800">{lead.category.title}</Link>
-            <h2 className="mt-3 text-3xl leading-tight font-black tracking-tight text-[#111827] md:text-4xl dark:text-white"><Link href={`/article/${lead.slug}`} className="hover:text-[#2563eb]">{lead.title}</Link></h2>
+            <Link href={`/category/${lead.category.slug}`} className="inline-block rounded-full bg-blue-50 px-3 py-1 text-xs font-bold tracking-wide text-[#2563eb] dark:text-[#93c5fd] uppercase dark:bg-slate-800">{lead.category.title}</Link>
+            <h2 className="mt-3 text-3xl leading-tight font-black tracking-tight text-[#111827] md:text-4xl dark:text-white"><Link href={`/article/${lead.slug}`} className="hover:text-[#2563eb] dark:hover:text-[#93c5fd]">{lead.title}</Link></h2>
             <p className="mt-3 text-base leading-relaxed text-slate-600 md:text-lg dark:text-slate-300">{lead.excerpt}</p>
-            <p className="mt-4 text-sm font-medium text-slate-500">{lead.authorName} · {formatDate(lead.publishedAt)}</p>
+            <p className="mt-4 text-sm font-medium text-slate-500 dark:text-slate-400">{lead.authorName} · {formatDate(lead.publishedAt)}</p>
             <Link href={`/article/${lead.slug}`} className="mt-5 inline-block rounded-full bg-[#2563eb] px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700">Read story</Link>
           </div>
           <Cover lead image={lead.mainImage ?? lead.thumbnail} />
@@ -39,10 +39,10 @@ export default async function HomePage() {
         <ol className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {trending.map((article, index) => (
             <li key={article.slug} className="flex gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-              <span aria-hidden="true" className="text-3xl leading-none font-black text-blue-200 dark:text-blue-900">{index + 1}</span>
+              <span aria-hidden="true" className="text-3xl leading-none font-black text-blue-200 dark:text-blue-400">{index + 1}</span>
               <div>
-                <Link href={`/category/${article.category.slug}`} className="text-[11px] font-bold tracking-wide text-[#2563eb] uppercase">{article.category.title}</Link>
-                <h3 className="mt-1 leading-snug font-bold text-[#111827] dark:text-white"><Link href={`/article/${article.slug}`} className="hover:text-[#2563eb]">{article.title}</Link></h3>
+                <Link href={`/category/${article.category.slug}`} className="text-[11px] font-bold tracking-wide text-[#2563eb] dark:text-[#93c5fd] uppercase">{article.category.title}</Link>
+                <h3 className="mt-1 leading-snug font-bold text-[#111827] dark:text-white"><Link href={`/article/${article.slug}`} className="hover:text-[#2563eb] dark:hover:text-[#93c5fd]">{article.title}</Link></h3>
               </div>
             </li>
           ))}
@@ -55,11 +55,11 @@ export default async function HomePage() {
       <Section title="AI Tools" href="/category/ai-tools" articles={byCategory("ai-tools")} />
       <Section title="Reviews and Comparisons" articles={reviewsComparisons} />
       <Section title="Latest Guides" href="/category/guides" articles={byCategory("guides")} />
-      <section className="mt-10 border-t-[3px] border-[#111827] pt-4 dark:border-white dark:border-slate-800">
+      <section className="mt-10 border-t-[3px] border-[#111827] pt-4 dark:border-white">
         <h2 className="text-2xl font-extrabold tracking-tight text-[#111827] dark:text-white">Browse by category</h2>
         <div className="mt-5 flex flex-wrap gap-2.5">
           {categories.map((category) => (
-            <Link key={category.slug} href={`/category/${category.slug}`} className="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold hover:border-[#2563eb] hover:text-[#2563eb] dark:border-slate-700 dark:bg-slate-900">{category.title}</Link>
+            <Link key={category.slug} href={`/category/${category.slug}`} className="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:border-[#2563eb] hover:text-[#2563eb] dark:hover:text-[#93c5fd] dark:border-slate-700 dark:bg-slate-900">{category.title}</Link>
           ))}
         </div>
       </section>
