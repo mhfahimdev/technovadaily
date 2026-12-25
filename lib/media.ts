@@ -1,11 +1,12 @@
 import type { ArticleImage } from "./articles";
 
-export function external(value?: string) {
-  if (!value) return;
+export function external(value?: string): string | undefined {
+  if (!value) return undefined;
   try {
     const url = new URL(value);
     if (["https:", "http:"].includes(url.protocol) && !url.username && !url.password) return url.href;
-  } catch { return; }
+  } catch { return undefined; }
+  return undefined;
 }
 
 export function frame(image?: ArticleImage, wide = true) {
