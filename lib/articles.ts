@@ -63,7 +63,7 @@ export const categories: Category[] = [
   { title: "Future Tech", slug: "future-tech" },
 ];
 
-export async function query<T>(groq: string, params: Record<string, string> = {}): Promise<T> {
+export async function query<T>(groq: string, params: Record<string, string | number> = {}): Promise<T> {
   const { projectId, dataset } = getSanityConfig();
   const url = new URL(`https://${projectId}.apicdn.sanity.io/v2024-01-01/data/query/${dataset}`);
   url.searchParams.set("perspective", "published");
@@ -107,19 +107,54 @@ const articleFields = `
 
 const validArticle = (a: Article) => Boolean(a?.title && a.slug && a.excerpt && a.publishedAt && a.category?.slug && a.authorName && a.authorSlug);
 
-export async function getArticles() {
-  const articles = await query<Article[]>(
-    `*[${published}] | order(dateTime(publishedAt) desc, _id asc) { ${articleFields} }`,
-  );
-  return Array.isArray(articles) ? articles.filter(validArticle) : [];
+export const clampLimit = (limit: number, max = 200) =>
+  Number.isSafeInteger(limit) ? Math.min(Math.max(1, limit), max) : max;
+const slice = (limit: number, offset = 0) => {
+  const start = Number.isSafeInteger(offset) && offset > 0 ? offset : 0;
+  return `[${start}...${start + clampLimit(limit)}]`;
+};
+export const dedupeBySlug = <T extends { slug: string }>(items: T[]) =>
+  [...new Map(items.filter((item) => item?.slug).map((item) => [item.slug, item])).values()];
+const validList = (articles: Article[]) =>
+  dedupeBySlug(Array.isArray(articles) ? articles.filter(validArticle) : []);
+
+export async function getArticles(limit = 100, offset = 0) {
+  return validList(await query<Article[]>(
+    `*[${published}] | order(dateTime(publishedAt) desc, _id asc) ${slice(limit, offset)} { ${articleFields} }`,
+  ));
 }
 
-export async function getArticlesByCategory(slug: string) {
-  const articles = await query<Article[]>(
-    `*[${published} && category->slug.current == $slug] | order(dateTime(publishedAt) desc, _id asc) { ${articleFields} }`,
+export async function getArticlesByCategory(slug: string, limit = 100, offset = 0) {
+  return validList(await query<Article[]>(
+    `*[${published} && category->slug.current == $slug] | order(dateTime(publishedAt) desc, _id asc) ${slice(limit, offset)} { ${articleFields} }`,
     { slug },
-  );
-  return Array.isArray(articles) ? articles.filter(validArticle) : [];
+  ));
+}
+
+export async function getHomepage() {
+  const section = (slugs: string[], count: number) =>
+    `*[${published} && category->slug.current in [${slugs.map((slug) => `"${slug}"`).join(",")}]] | order(dateTime(publishedAt) desc, _id asc) [0...${count}] { ${articleFields} }`;
+  const data = await query<Record<string, Article[]>>(`{
+    "featured": *[${published} && featured == true] | order(dateTime(publishedAt) desc, _id asc) [0...1] { ${articleFields} },
+    "latest": *[${published}] | order(dateTime(publishedAt) desc, _id asc) [0...6] { ${articleFields} },
+    ${categories.map((c) => `"cat_${c.slug.replaceAll("-", "_")}": ${section([c.slug], 3)}`).join(", ")},
+    "editorPicks": ${section(["guides", "comparisons", "ai-tools"], 3)},
+    "reviewsComparisons": ${section(["reviews", "comparisons"], 3)}
+  }`);
+  const lead = validList(data?.featured ?? [])[0] ?? validList(data?.latest ?? [])[0];
+  return {
+    lead,
+    trending: validList(data?.latest ?? []).filter((a) => a.slug !== lead?.slug).slice(0, 5),
+    byCategory: (slug: string) => validList(data?.[`cat_${slug.replaceAll("-", "_")}`] ?? []),
+    editorPicks: validList(data?.editorPicks ?? []),
+    reviewsComparisons: validList(data?.reviewsComparisons ?? []),
+  };
+}
+
+export async function getSlugs(type: "article" | "review") {
+  const filter = type === "article" ? published : publishedReview;
+  const rows = await query<{ slug: string }[]>(`*[${filter}] { "slug": slug.current }`);
+  return dedupeBySlug(Array.isArray(rows) ? rows : []);
 }
 
 export async function getArticle(slug: string) {
@@ -142,11 +177,58 @@ const toReview = (review: Review): Review => ({
   href: `/review/${review.slug}`,
 });
 
-export async function getReviews() {
-  const reviews = await query<Review[]>(
-    `*[${publishedReview}] | order(dateTime(publishedAt) desc, _id asc) { ${articleFields}, productName, rating }`,
-  );
-  return Array.isArray(reviews) ? reviews.filter((r) => r?.title && r.slug && r.excerpt && r.publishedAt && r.authorName).map(toReview) : [];
+const validReviews = (reviews: Review[]) => dedupeBySlug(
+  (Array.isArray(reviews) ? reviews : []).filter((r) => r?.title && r.slug && r.excerpt && r.publishedAt && r.authorName && r.authorSlug),
+).map(toReview);
+
+export async function getReviews(limit = 100, offset = 0) {
+  return validReviews(await query<Review[]>(
+    `*[${publishedReview}] | order(dateTime(publishedAt) desc, _id asc) ${slice(limit, offset)} { ${articleFields}, productName, rating }`,
+  ));
+}
+
+export type Author = { name: string; slug: string; bio?: string; role?: string; image?: ArticleImage; socialLinks?: { label: string; url: string }[] };
+
+export async function getAuthor(slug: string) {
+  const data = await query<{ author: Author | null; articles: Article[]; reviews: Review[] }>(`{
+    "author": *[_type == "author" && slug.current == $slug][0] {
+      name, "slug": slug.current, bio, role, image { ${imageFields} }, socialLinks[]{label, url}
+    },
+    "articles": *[${published} && author->slug.current == $slug] | order(dateTime(publishedAt) desc, _id asc) [0...24] { ${articleFields} },
+    "reviews": *[${publishedReview} && author->slug.current == $slug] | order(dateTime(publishedAt) desc, _id asc) [0...24] { ${articleFields}, productName, rating }
+  }`, { slug });
+  if (!data?.author?.name || !data.author.slug) return null;
+  return { author: data.author, articles: validList(data.articles ?? []), reviews: validReviews(data.reviews ?? []) };
+}
+
+export async function getCategoryPage(slug: string, page: number, sort: string, perPage = 9) {
+  const order = sort === "oldest" ? "asc" : "desc";
+  const filter = slug === "reviews"
+    ? `((${published} && category->slug.current == $slug) || (${publishedReview}))`
+    : `(${published} && category->slug.current == $slug)`;
+  const current = Number.isSafeInteger(page) && page > 0 ? page : 1;
+  const data = await query<{ total: number; items: (Article & { _type: string })[] }>(`{
+    "total": count(*[${filter}]),
+    "items": *[${filter}] | order(dateTime(publishedAt) ${order}, _id asc) ${slice(perPage, (current - 1) * perPage)} {
+      _type, ${articleFields}, productName, rating
+    }
+  }`, { slug });
+  const items = dedupeBySlug((data?.items ?? []).filter((i) => validArticle(i) || (i._type === "review" && i.title && i.slug && i.excerpt && i.publishedAt && i.authorName)))
+    .map((item) => item._type === "review" ? toReview(item as unknown as Review) : item);
+  return { items, total: data?.total ?? items.length, current, totalPages: Math.max(1, Math.ceil((data?.total ?? 0) / perPage)) };
+}
+
+export async function getSitemapData() {
+  const data = await query<{
+    articles: { slug: string; publishedAt: string; updatedAt?: string; authorSlug: string; tags?: Tag[]; title: string; excerpt: string; category: Category }[];
+    reviews: { slug: string; publishedAt: string; updatedAt?: string; authorSlug: string }[];
+  }>(`{
+    "articles": *[${published}] { "slug": slug.current, publishedAt, updatedAt, title, excerpt,
+      "authorSlug": author->slug.current, "category": {"title": category->title, "slug": category->slug.current},
+      "tags": tags[defined(@->slug.current)]->{title, "slug": slug.current} },
+    "reviews": *[${publishedReview}] { "slug": slug.current, publishedAt, updatedAt, "authorSlug": author->slug.current }
+  }`);
+  return { articles: dedupeBySlug(data?.articles ?? []), reviews: dedupeBySlug(data?.reviews ?? []) };
 }
 
 export async function getReview(slug: string) {

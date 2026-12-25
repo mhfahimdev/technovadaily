@@ -10,7 +10,8 @@ export async function generateMetadata({params}:Props) {
   const {slug}=await params;
   const [tool]=await directory(slug);
   if (!tool) notFound();
-  return {title:tool.seo?.title||tool.title,description:tool.seo?.description||tool.excerpt,alternates:{canonical:"/ai-tools/"+slug}};
+  const title=tool.seo?.title||tool.title, description=tool.seo?.description||tool.excerpt;
+  return {title,description,alternates:{canonical:"/ai-tools/"+slug},openGraph:{title,description,url:"/ai-tools/"+slug},twitter:{card:"summary",title,description}};
 }
 export default async function Detail({params}:Props) {
   const {slug}=await params;

@@ -17,7 +17,7 @@ export default function ArticleCard({ article }: { article: Article }) {
         {article.excerpt}
       </p>
       <p className="mt-auto pt-4 text-xs font-medium text-slate-500 dark:text-slate-400">
-        {article.authorName} · {formatDate(article.publishedAt)}{article.rating != null && ` · ★ ${article.rating}/5`}
+        {article.authorName} · <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>{article.rating != null && ` · ★ ${article.rating}/5`}
       </p>
     </article>
   );

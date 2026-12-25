@@ -35,3 +35,15 @@ test("mobile search handles repeated parameters and invalid pages", async ({ pag
   await expect(page.locator('a[href="/article/guide"]').first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });
+
+test("review-only author resolves and appears in sitemap", async ({ page, request }) => {
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap).toContain("/author/rae");
+  expect(sitemap).toContain("/review/fixture-review");
+  expect(new Set(sitemap.match(/<loc>[^<]+<\/loc>/g)).size).toBe((sitemap.match(/<loc>/g) ?? []).length);
+  await page.goto("/author/rae");
+  await expect(page.getByRole("heading", { name: "Rae Reviewer" })).toBeVisible();
+  await expect(page.locator('a[href="/review/fixture-review"]').first()).toBeVisible();
+  await page.goto("/author/unknown-author");
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+});
