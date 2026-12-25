@@ -61,7 +61,7 @@ export default function Header() {
               <circle cx="11" cy="11" r="7" />
               <path d="m20 20-3.8-3.8" />
             </svg>
-            <span className="hidden sm:inline">Search</span>
+            <span className="hidden md:inline">Search</span>
           </Link>
           <ThemeToggle />
           <a
