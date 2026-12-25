@@ -1,4 +1,4 @@
-import {types} from "../../lib/tool-options";
+import {pricing, types} from "../../lib/tool-options";
 import {defineField, defineType} from "sanity";
 import {bodyField, slugField, statusField} from "./objects";
 
@@ -17,13 +17,7 @@ export const aiTool = defineType({
       title: "Pricing",
       type: "string",
       options: {
-        list: [
-          {title: "Free", value: "free"},
-          {title: "Freemium", value: "freemium"},
-          {title: "Paid", value: "paid"},
-          {title: "Custom pricing", value:"custom"},
-          {title: "Free trial", value: "trial"},
-        ],
+        list: Object.entries(pricing).map(([value, title]) => ({title, value})),
       },
     }),
     defineField({name:"toolCategory", type:"string", options:{list:types}}),
