@@ -121,7 +121,9 @@ export async function getArticle(slug: string) {
   return Array.isArray(articles) && articles[0] && validArticle(articles[0]) ? articles[0] : null;
 }
 
-export function searchArticles(articles: Article[], term: string) {
+export type SearchArticle = Pick<Article, "title" | "slug" | "excerpt" | "category" | "featured">;
+
+export function searchArticles<T extends Pick<Article, "title" | "excerpt" | "category">>(articles: T[], term: string) {
   const words = term.toLowerCase().split(/\s+/).filter(Boolean);
   return articles.filter((article) => {
     const text = `${article.title} ${article.excerpt} ${article.category.title}`.toLowerCase();
