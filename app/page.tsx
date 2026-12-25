@@ -3,17 +3,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Newsletter from "@/components/Newsletter";
 import Section from "@/components/Section";
-import { categories, formatDate, getArticles } from "@/lib/articles";
+import { categories, formatDate, getHomepage } from "@/lib/articles";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
-  const articles = await getArticles();
-  const lead = articles.find((article) => article.featured) ?? articles[0];
-  const trending = articles.filter((article) => article !== lead).slice(0, 5);
-  const byCategory = (slug: string, count = 3) => articles.filter((a) => a.category.slug === slug).slice(0, count);
-  const editorPicks = articles.filter((a) => ["guides", "comparisons", "ai-tools"].includes(a.category.slug)).slice(0, 3);
-  const reviewsComparisons = articles.filter((a) => ["reviews", "comparisons"].includes(a.category.slug)).slice(0, 3);
+  const { lead, trending, byCategory, editorPicks, reviewsComparisons } = await getHomepage();
 
   return (
     <div className="py-8 md:py-10">
