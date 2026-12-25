@@ -2,7 +2,8 @@ import ArticleCard from "@/components/ArticleCard";
 import Newsletter from "@/components/Newsletter";
 import Pagination from "@/components/Pagination";
 import type { Article } from "@/lib/articles";
-import { paginate } from "@/lib/articles";
+import Link from "next/link";
+import { categories, paginate } from "@/lib/articles";
 
 export default function ArticleListing({ title, description, articles, page, sort, base }: {
   title: string; description: string; articles: Article[]; page: number; sort: string; base: string;
@@ -11,11 +12,12 @@ export default function ArticleListing({ title, description, articles, page, sor
   const result = paginate(sorted, page);
   return (
     <div className="py-10">
-      <h1 className="text-4xl font-black">{title}</h1>
+      <h1 className="text-3xl font-black tracking-tight text-[#111827] md:text-4xl dark:text-white">{title}</h1>
       <p className="mt-3 text-slate-600 dark:text-slate-300">{description}</p>
-      <form className="mt-6 flex flex-wrap items-center gap-3">
+      <nav aria-label="Categories" className="mt-6 flex flex-wrap gap-2">{categories.map((category) => <Link key={category.slug} href={`/category/${category.slug}`} aria-current={category.title === title ? "page" : undefined} className="rounded-full border border-slate-300 px-3.5 py-1.5 text-sm font-semibold hover:border-[#2563eb] hover:text-[#2563eb] aria-[current=page]:border-[#2563eb] aria-[current=page]:bg-[#2563eb] aria-[current=page]:text-white dark:border-slate-700">{category.title}</Link>)}</nav>
+      <form className="mt-5 flex flex-wrap items-center gap-3">
         <label htmlFor="sort" className="text-sm font-semibold">Sort</label>
-        <select id="sort" name="sort" defaultValue={sort} className="rounded-full border border-slate-300 px-4 py-2 dark:border-slate-700 dark:bg-slate-900">
+        <select id="sort" name="sort" defaultValue={sort} className="w-full rounded-full border border-slate-300 px-4 py-2.5 text-base sm:w-auto dark:border-slate-700 dark:bg-slate-900">
           <option value="newest">Newest first</option>
           <option value="oldest">Oldest first</option>
         </select>

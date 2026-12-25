@@ -70,7 +70,7 @@ export default function Metrics() {
     return ()=>document.removeEventListener("click",click);
   },[active]);
   if (!vercel && !ga) return null;
-  return <div className="mx-auto max-w-6xl p-4 text-sm">
+  return <div className="mx-auto max-w-[1240px] p-4 text-sm">
     Optional audience and performance measurement via {vercel && "Vercel "}{ga && "Google Analytics "}.
     <button className="p-2 underline" onClick={()=>{
       localStorage.setItem("metrics",active?"no":"yes");

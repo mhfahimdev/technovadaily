@@ -1,14 +1,14 @@
-import Image from "next/image";
 import Link from "next/link";
 import { categories } from "@/lib/articles";
+import JoinFree from "./JoinFree";
 
 export default function Footer() {
   return (
-    <footer className="mt-16 border-t border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-3">
+    <footer className="mt-16 border-t-[3px] border-[#111827] bg-white dark:border-white dark:bg-slate-950">
+      <div className="mx-auto grid max-w-[1240px] gap-8 px-4 sm:px-5 py-10 md:grid-cols-3">
         <div>
           <p className="text-xl font-black text-slate-900 dark:text-white">
-            <Image className="mr-2 inline-block" src="/favicon.svg" width={32} height={32} alt="" />TechNova<span className="text-blue-600 dark:text-blue-400">Daily</span>
+            <span aria-hidden="true" className="mr-2 inline-flex h-10 w-10 items-center justify-center rounded-[11px] bg-[#2563eb] align-middle text-white">N</span>Tech<span className="text-[#2563eb]">Nova</span>Daily
           </p>
           <p className="mt-2 text-slate-600 dark:text-slate-300">
             Explore Technology. Discover Tomorrow.
@@ -33,14 +33,7 @@ export default function Footer() {
           <Link href="/affiliate-disclosure" className="block hover:text-blue-600">Affiliate Disclosure</Link>
           <Link href="/editorial-policy" className="block hover:text-blue-600">Editorial Policy</Link>
           <Link href="/author/technovadaily-editorial-team" className="block hover:text-blue-600">Authors</Link>
-          <a
-            href="https://technovadaily.kit.com/signup"
-            target="_blank"
-            rel="noreferrer"
-            className="block font-semibold text-blue-600"
-          >
-            Newsletter signup
-          </a>
+          <JoinFree className="block font-semibold text-blue-600" />
         </div>
       </div>
     </footer>
