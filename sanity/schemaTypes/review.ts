@@ -1,5 +1,5 @@
 import {defineField, defineType} from "sanity";
-import {bodyField, slugField, statusField} from "./objects";
+import {bodyField, correctionsField, slugField, statusField} from "./objects";
 
 export const review = defineType({
   name: "review",
@@ -22,7 +22,8 @@ export const review = defineType({
     bodyField,
     defineField({name: "seo", title: "SEO", type: "seo"}),
     defineField({name: "publishedAt", title: "Published at", type: "datetime", initialValue: () => new Date().toISOString()}),
-    defineField({name: "updatedAt", title: "Updated at", type: "datetime"}),
+    defineField({name: "updatedAt", title: "Editorial updated at", type: "datetime", description: "Set only for a meaningful editorial update; shown as the updated date."}),
+    correctionsField,
     defineField({name: "featured", title: "Featured", type: "boolean", initialValue: false}),
     defineField({name: "readingTime", title: "Reading time (minutes)", type: "number", validation: (rule) => rule.min(1).integer()}),
     statusField,

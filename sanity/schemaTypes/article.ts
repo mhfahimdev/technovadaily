@@ -1,5 +1,5 @@
 import {defineField, defineType} from "sanity";
-import {bodyField, slugField, statusField} from "./objects";
+import {bodyField, correctionsField, slugField, statusField} from "./objects";
 
 export const article = defineType({
   name: "article",
@@ -32,7 +32,8 @@ export const article = defineType({
     defineField({name: "tags", title: "Tags", type: "array", of: [{type: "reference", to: [{type: "tag"}]}], group: "content"}),
     defineField({name: "seo", title: "SEO", type: "seo", group: "seo"}),
     defineField({name: "publishedAt", validation: (rule) => rule.required(), title: "Published at", type: "datetime", group: "publishing", initialValue: () => new Date().toISOString()}),
-    defineField({name: "updatedAt", title: "Updated at", type: "datetime", group: "publishing"}),
+    defineField({name: "updatedAt", title: "Editorial updated at", type: "datetime", group: "publishing", description: "Set only for a meaningful editorial update; shown as the updated date."}),
+    {...correctionsField, group: "publishing"},
     defineField({name: "featured", title: "Featured", type: "boolean", group: "publishing", initialValue: false}),
     defineField({name: "readingTime", title: "Reading time (minutes)", type: "number", group: "publishing", validation: (rule) => rule.min(1).integer()}),
     {...statusField, group: "publishing"},
