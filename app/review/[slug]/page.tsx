@@ -1,4 +1,5 @@
 import Cover from "@/components/Cover";
+import Corrections from "@/components/Corrections";
 import ArticleBody from "@/components/ArticleBody";
 import Newsletter from "@/components/Newsletter";
 import ShareButtons from "@/components/ShareButtons";
@@ -39,7 +40,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
         <p className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-1 border-y border-slate-200 py-3 text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">
           <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2563eb] text-xs font-black text-white">TN</span>
           <Link href={`/author/${review.authorSlug}`} className="font-semibold text-[#111827] hover:text-[#2563eb] dark:text-white dark:hover:text-[#93c5fd]">{review.authorName}</Link>
-          {" · Published "}{formatDate(review.publishedAt)}{" · "}{readingMinutes(review)} min read
+          {" · Published "}{formatDate(review.publishedAt)}{review.updatedAt && review.updatedAt.slice(0,10) !== review.publishedAt.slice(0,10) && <> · Updated {formatDate(review.updatedAt)}</>}{" · "}{readingMinutes(review)} min read
           {review.rating != null && <>{" · "}★ {review.rating}/5</>}
         </p>
         <Cover lead image={review.mainImage ?? review.thumbnail} />
@@ -49,6 +50,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
           <section key={title} className="mt-8"><h2 className="text-xl font-bold">{title}</h2><ul className="mt-2 list-disc space-y-1 pl-5 text-slate-600 dark:text-slate-300">{list.map((item) => <li key={item}>{item}</li>)}</ul></section>
         ) : null)}
         {review.verdict && <section className="mt-8 rounded-2xl border border-slate-200 p-5 dark:border-slate-800"><h2 className="text-xl font-bold">Verdict</h2><p className="mt-2 leading-relaxed text-slate-600 dark:text-slate-300">{review.verdict}</p></section>}
+        {!!review.corrections?.length && <Corrections corrections={review.corrections} />}
         <ShareButtons title={review.title} url={`${siteUrl}/review/${review.slug}`} />
       </article>
       <div className="mt-14"><Newsletter /></div>
