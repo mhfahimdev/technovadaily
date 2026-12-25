@@ -5,11 +5,11 @@ import type { Article } from "@/lib/articles";
 import Link from "next/link";
 import { categories, paginate } from "@/lib/articles";
 
-export default function ArticleListing({ title, description, articles, page, sort, base, currentCategory }: {
-  title: string; description: string; articles: Article[]; page: number; sort: string; base: string; currentCategory?: string;
+export default function ArticleListing({ title, description, articles, page, sort, base, currentCategory, totalPages }: {
+  title: string; description: string; articles: Article[]; page: number; sort: string; base: string; currentCategory?: string; totalPages?: number;
 }) {
-  const sorted = [...articles].sort((a, b) => sort === "oldest" ? a.publishedAt.localeCompare(b.publishedAt) : b.publishedAt.localeCompare(a.publishedAt));
-  const result = paginate(sorted, page);
+  const sorted = totalPages ? articles : [...articles].sort((a, b) => sort === "oldest" ? a.publishedAt.localeCompare(b.publishedAt) : b.publishedAt.localeCompare(a.publishedAt));
+  const result = totalPages ? { items: sorted, current: Math.min(Math.max(1, page || 1), totalPages), totalPages } : paginate(sorted, page);
   return (
     <div className="py-10">
       <h1 className="text-3xl font-black tracking-tight text-[#111827] md:text-4xl dark:text-white">{title}</h1>
