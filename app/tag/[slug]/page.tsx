@@ -7,7 +7,7 @@ export function generateStaticParams() { return tags.map((tag) => ({ slug: tag.s
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const articles = await getArticles();
+  const articles = await getArticles(200);
   const tag = articles.flatMap(articleTags).find((item) => item.slug === slug) ?? tags.find((item) => item.slug === slug);
   if (!tag) return { title: "Not found", robots: { index: false } };
   return { title: tag.title, description: `Articles about ${tag.title} from TechNovaDaily.`, alternates: { canonical: `/tag/${tag.slug}` } };
@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function TagPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ page?: string; sort?: string }> }) {
   const { slug } = await params;
-  const articles = await getArticles();
+  const articles = await getArticles(200);
   const tag = articles.flatMap(articleTags).find((item) => item.slug === slug) ?? tags.find((item) => item.slug === slug);
   if (!tag) notFound();
   const query = await searchParams;
