@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: "Affiliate Disclosure", alternates: { canonical: "/affiliate-disclosure" } };
+export const metadata: Metadata = { title: "Affiliate Disclosure", description: "How affiliate links and commercial relationships are disclosed on TechNovaDaily.", alternates: { canonical: "/affiliate-disclosure" } };
 export default function Page() {
   return (
     <div className="mx-auto max-w-3xl py-10">
