@@ -8,7 +8,7 @@ export function validate(form: FormData) {
   const data = { name: value("name"), email: value("email"), subject: value("subject"), message: value("message"), category: value("category") };
   for (const [field, max] of Object.entries(limits)) {
     const input = data[field as keyof typeof limits];
-    if (!input || input.length > max || (field !== "message" && /[\r\n]/.test(input))) return null;
+    if (!input || input.length > max || /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(input) || (field !== "message" && /[\r\n]/.test(input))) return null;
   }
-  return categories.includes(data.category) && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(data.email) && data.message.length >= 10 ? data : null;
+  return categories.includes(data.category) && /^[^\s@<>]+@[^\s@<>.]+(\.[^\s@<>.]+)+$/.test(data.email) && data.message.length >= 10 ? data : null;
 }
