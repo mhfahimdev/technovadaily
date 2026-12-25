@@ -1,3 +1,4 @@
+import { SaveButton } from "@/components/Bookmarks";
 import Cover from "@/components/Cover";
 import { frame, external } from "@/lib/media";
 import ArticleBody from "@/components/ArticleBody";
@@ -62,7 +63,8 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           {updated && <> · Updated {formatDate(article.updatedAt!)}</>}
           {" · "}{readingMinutes(article)} min read
         </p>
-        <Cover lead image={article.mainImage ?? article.thumbnail} />
+        <div className="mb-3 flex justify-end"><SaveButton slug={article.slug} title={article.title}/></div>
+        <Cover lead slug={article.slug} image={article.mainImage ?? article.thumbnail} />
         <ArticleBody body={article.body} />
         {!!article.sources?.length && <section className="mt-8 wrap-anywhere">
           <h2 className="text-xl font-bold">References</h2>
