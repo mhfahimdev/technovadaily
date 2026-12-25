@@ -12,7 +12,7 @@ export default async function SearchPage({
 }) {
   const params = await searchParams;
   const first = (value?: string | string[]) => (Array.isArray(value) ? value[0] : value) ?? "";
-  const q = first(params.q).trim();
+  const q = first(params.q).trim().slice(0, 100);
   const category = first(params.category);
   const page = first(params.page);
   const found = q ? searchArticles(await getArticles(), q) : [];
