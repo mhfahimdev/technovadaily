@@ -14,7 +14,7 @@ export default function Contact() {
   }, "");
   const [values, setValues] = useState<Record<string,string>>({});
   if (state === "accepted") return <p role="status" className="py-6">Thank you. Our email provider accepted your enquiry for delivery.</p>;
-  const style = "mt-1 block w-full rounded-xl border border-slate-400 bg-white p-3 dark:bg-slate-900";
+  const style = "mt-1 block w-full rounded-xl border border-slate-400 bg-white p-3 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100";
   function bind(name: string) {
     return { name, required: true, className: style, value: values[name] || "",
       onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
