@@ -45,10 +45,10 @@ describe("article helpers", () => {
     expect(formatDate("2026-12-23T00:00:00Z")).toMatch(/23 December 2026/);
   });
 
-  it("derives tags and falls back to the category", () => {
+  it("derives tags without duplicating the category", () => {
     expect(articleTags(article()).map((tag) => tag.slug)).toContain("artificial-intelligence");
     const plain = article({ title: "Plain title", excerpt: "Plain excerpt", category: { title: "Reviews", slug: "reviews" } });
-    expect(articleTags(plain)).toEqual([{ title: "Reviews", slug: "reviews" }]);
+    expect(articleTags(plain)).toEqual([]);
   });
 
   it("calculates reading time with a one-minute minimum", () => {
