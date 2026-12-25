@@ -45,9 +45,33 @@ export const slugField = (source = "title") =>
     title: "Slug",
     type: "slug",
     options: {source, maxLength: 96},
-    validation: (rule) => rule.required().custom((value) =>
-      !value?.current || /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value.current) || "Use lowercase letters, numbers and single hyphens only."),
+    validation: (rule) => rule.required().custom(async (value, context) => {
+      if (!value?.current) return true;
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value.current)) return "Use lowercase letters, numbers and single hyphens only.";
+      const id = (context.document?._id ?? "").replace(/^drafts\./, "");
+      const duplicates = await context.getClient({apiVersion: "2024-01-01"}).fetch<number>(
+        "count(*[_type == $type && slug.current == $slug && !(_id in [$id, $draft])])",
+        {type: context.document?._type, slug: value.current, id, draft: `drafts.${id}`},
+      );
+      return duplicates === 0 || "This slug is already used by another document of the same type.";
+    }),
   });
+
+export const correctionsField = defineField({
+  name: "corrections",
+  title: "Corrections",
+  type: "array",
+  description: "Editorial corrections shown on the page. Add an entry when a fact changes; this is separate from the updated date.",
+  of: [{
+    type: "object",
+    name: "correction",
+    fields: [
+      defineField({name: "date", title: "Date", type: "date", validation: (rule) => rule.required()}),
+      defineField({name: "note", title: "Correction note", type: "text", rows: 2, validation: (rule) => rule.required().max(500)}),
+    ],
+    preview: {select: {title: "note", subtitle: "date"}},
+  }],
+});
 
 export const statusField = defineField({
   name: "status",
