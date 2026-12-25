@@ -1,20 +1,16 @@
 import Link from "next/link";
+import JoinFree from "./JoinFree";
 export default function Newsletter() {
   return (
-    <section className="rounded-3xl bg-blue-600 px-6 py-10 text-center text-white">
-      <h2 className="text-3xl font-black">Explore Technology. Discover Tomorrow.</h2>
-      <p className="mx-auto mt-3 max-w-2xl text-blue-50">
-        Clear, practical coverage of artificial intelligence, technology, gadgets and AI tools.
-      </p>
-      <a
-        href="https://technovadaily.kit.com/signup"
-        target="_blank"
-        rel="noreferrer"
-        className="mt-6 inline-block rounded-full bg-white px-6 py-3 font-bold text-blue-700 hover:bg-blue-50"
-      >
-        Join free
-      </a>
-      <p className="mt-4 text-sm">Sign up on Kit. Unsubscribe anytime. <Link className="underline" href="/privacy">Privacy policy</Link></p>
+    <section className="grid items-center gap-8 rounded-[22px] bg-[#111827] px-6 py-10 text-white md:grid-cols-2 md:px-12 dark:border dark:border-slate-700">
+      <div>
+        <h2 className="text-3xl font-black tracking-tight">Tomorrow’s technology, in your inbox.</h2>
+        <p className="mt-3 text-white/80">Clear, practical coverage of artificial intelligence, technology, gadgets and AI tools.</p>
+      </div>
+      <div>
+        <JoinFree className="inline-block rounded-xl bg-[#2563eb] px-7 py-3.5 font-bold text-white hover:bg-[#1d4ed8]" />
+        <p className="mt-4 text-sm">Free to join. Unsubscribe anytime. <Link className="underline" href="/privacy">Privacy policy</Link></p>
+      </div>
     </section>
   );
 }

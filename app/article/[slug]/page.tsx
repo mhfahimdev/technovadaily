@@ -54,10 +54,11 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           <Link href={`/category/${article.category.slug}`} className="hover:text-blue-600">{article.category.title}</Link> {" / "}
           <span aria-current="page">{article.title}</span>
         </nav>
-        <h1 className="mt-4 text-4xl leading-tight font-black md:text-5xl">{article.title}</h1>
+        <p className="mt-5"><Link href={`/category/${article.category.slug}`} className="inline-block rounded-full bg-blue-50 px-3 py-1 text-xs font-bold tracking-wide text-[#2563eb] uppercase dark:bg-slate-800">{article.category.title}</Link></p>
+        <h1 className="mt-3 text-3xl leading-tight font-black tracking-tight text-[#111827] md:text-5xl dark:text-white">{article.title}</h1>
         <p className="mt-4 text-xl leading-relaxed text-slate-600 dark:text-slate-300">{article.excerpt}</p>
-        <p className="mt-6 border-y border-slate-200 py-4 text-sm text-slate-500 dark:border-slate-800">
-          <Link href={`/author/${article.authorSlug}`} className="font-semibold hover:text-blue-600">{article.authorName}</Link>
+        <p className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-1 border-y border-slate-200 py-3 text-sm text-slate-500 dark:border-slate-800">
+          <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2563eb] text-xs font-black text-white">TN</span><Link href={`/author/${article.authorSlug}`} className="font-semibold text-[#111827] hover:text-[#2563eb] dark:text-white">{article.authorName}</Link>
           {" · Published "}{formatDate(article.publishedAt)}
           {updated && <> · Updated {formatDate(article.updatedAt!)}</>}
           {" · "}{readingMinutes(article)} min read

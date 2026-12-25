@@ -45,7 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:z-20 focus:bg-white focus:p-3 focus:text-black">Skip to content</a>
         {process.env.NEXT_PUBLIC_GA_ID && <script dangerouslySetInnerHTML={{__html:"window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)}"}} />}
         <Header />
-        <main id="content" className="mx-auto max-w-6xl px-4">{children}</main>
+        <main id="content" className="mx-auto max-w-[1240px] px-4 sm:px-5">{children}</main>
         <Footer />
         <Suspense fallback={null}><Metrics /></Suspense>
       </body>
