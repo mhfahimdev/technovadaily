@@ -9,14 +9,14 @@ export default function ArticleCard({ article }: { article: Article }) {
       <Cover image={article.thumbnail?.url ? article.thumbnail : article.mainImage} />
       <CategoryPill slug={article.category.slug} title={article.category.title} />
       <h2 className="mt-2 text-xl leading-snug font-bold text-slate-900 dark:text-white">
-        <Link prefetch={false} href={`/article/${article.slug}`} className="hover:text-blue-600">
+        <Link prefetch={false} href={`/article/${article.slug}`} className="hover:text-blue-600 dark:hover:text-blue-300">
           {article.title}
         </Link>
       </h2>
       <p className="mt-2 leading-relaxed text-slate-600 dark:text-slate-300">
         {article.excerpt}
       </p>
-      <p className="mt-auto pt-4 text-xs font-medium text-slate-500">
+      <p className="mt-auto pt-4 text-xs font-medium text-slate-500 dark:text-slate-400">
         {article.authorName} · {formatDate(article.publishedAt)}
       </p>
     </article>

@@ -51,7 +51,7 @@ export default function ArticleBody({ body = [] }: { body?: ArticleBlock[] | nul
       <nav aria-label="Table of contents" className="mt-8 rounded-2xl bg-slate-50 p-5 dark:bg-slate-900">
         <h2 className="font-black">In this article</h2>
         <ul className="mt-3 space-y-2">
-          {headings.map(({ id, text }) => <li key={id}><a href={`#${id}`} className="text-blue-600 hover:underline">{text}</a></li>)}
+          {headings.map(({ id, text }) => <li key={id}><a href={`#${id}`} className="text-blue-600 dark:text-blue-300 hover:underline">{text}</a></li>)}
         </ul>
       </nav>
     )}

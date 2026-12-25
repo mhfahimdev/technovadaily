@@ -11,7 +11,7 @@ export function Credit({image}: {image?: ArticleImage}) {
 export default function Cover({image, lead=false}: {image?: ArticleImage; lead?: boolean}) {
   const photo = frame(image);
   return <figure className="mb-5">
-    <div className="relative aspect-video overflow-hidden rounded-xl bg-slate-100">
+    <div className="relative aspect-video overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800">
       <Image fill src={photo?.src || "/cover.svg"} alt={photo ? image?.alt || "" : ""}
         loading={lead ? "eager" : "lazy"} fetchPriority={lead ? "high" : "auto"} sizes={lead ? "(max-width: 1024px) 95vw, 1152px" : "(max-width: 768px) 95vw, 400px"} className="object-cover" />
     </div>
