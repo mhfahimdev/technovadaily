@@ -30,7 +30,7 @@ test("search finds articles and handles no results", async ({ page }) => {
   await page.getByLabel("Sort", { exact: true }).selectOption("oldest");
   await page.getByRole("button", { name: "Apply" }).click();
   await expect(page).toHaveURL(/sort=oldest/);
-  await page.locator("main").getByRole("link", { name: "Guides", exact: true }).click();
+  await page.locator('main a[href*="tag=guides"]').click();
   await expect(page).toHaveURL(/tag=guides/);
 
   await page.goto("/search?q=zzzznotfound");
