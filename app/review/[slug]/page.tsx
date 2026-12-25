@@ -6,11 +6,11 @@ import ShareButtons from "@/components/ShareButtons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { formatDate, getReview, getReviews, readingMinutes } from "@/lib/articles";
+import { formatDate, getReview, getSlugs, readingMinutes } from "@/lib/articles";
 import { siteUrl } from "@/lib/site";
 
 export async function generateStaticParams() {
-  return (await getReviews()).map((review) => ({ slug: review.slug }));
+  return getSlugs("review");
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -19,15 +19,22 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const url = `/review/${review.slug}`;
   const title = review.seo?.title || review.title;
   const description = review.seo?.description || review.excerpt;
-  return { title, description, alternates: { canonical: url }, openGraph: { type: "article", title, description, url, publishedTime: review.publishedAt, authors: [review.authorName] } };
+  const images = ["/opengraph-image"];
+  return { title, description, alternates: { canonical: url }, openGraph: { type: "article", title, description, url, images, publishedTime: review.publishedAt, modifiedTime: review.updatedAt, authors: [review.authorName] }, twitter: { card: "summary_large_image", title, description, images } };
 }
 
 export default async function ReviewPage({ params }: { params: Promise<{ slug: string }> }) {
   const review = await getReview((await params).slug);
   if (!review) notFound();
   const lists = { Pros: review.pros, Cons: review.cons };
+  const jsonLd = { "@context": "https://schema.org", "@type": "Review", headline: review.title,
+    description: review.excerpt, datePublished: review.publishedAt, dateModified: review.updatedAt ?? review.publishedAt,
+    author: { "@type": "Person", name: review.authorName, url: `${siteUrl}/author/${review.authorSlug}` },
+    itemReviewed: { "@type": "Product", name: review.productName },
+    ...(review.rating != null ? { reviewRating: { "@type": "Rating", ratingValue: review.rating, bestRating: 5 } } : {}) };
   return (
     <div className="py-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <article className="mx-auto max-w-3xl">
         <nav aria-label="Breadcrumb" className="text-sm text-slate-500 dark:text-slate-400">
           <Link href="/" className="hover:text-blue-600 dark:hover:text-blue-300">Home</Link>{" / "}
