@@ -45,7 +45,8 @@ export const slugField = (source = "title") =>
     title: "Slug",
     type: "slug",
     options: {source, maxLength: 96},
-    validation: (rule) => rule.required(),
+    validation: (rule) => rule.required().custom((value) =>
+      !value?.current || /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value.current) || "Use lowercase letters, numbers and single hyphens only."),
   });
 
 export const statusField = defineField({
@@ -97,7 +98,7 @@ export const bodyField = defineField({
                 name: "href",
                 title: "URL",
                 type: "url",
-                validation: (rule) => rule.uri({scheme: ["http", "https", "mailto"]}),
+                validation: (rule) => rule.custom((value) => !value || /^(https?:\/\/|mailto:|\/(?!\/))/.test(value) || "Use an https, mailto or site-relative link."),
               }),
             ],
           },
