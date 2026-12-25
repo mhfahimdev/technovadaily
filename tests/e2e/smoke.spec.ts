@@ -39,7 +39,7 @@ test("search overlay picks, chips, back, outside tap and submit", async ({ page 
   await expect(dialog.getByRole("heading", { name: "Editor’s picks" })).toBeVisible();
   await expect(dialog.getByRole("link", { name: /AI guide/ })).toBeVisible();
   await dialog.getByRole("button", { name: "AI", exact: true }).click();
-  await expect(dialog.getByRole("textbox", { name: "Search articles" })).toHaveValue("AI");
+  await expect(dialog.getByRole("searchbox", { name: "Search articles" })).toHaveValue("AI");
   await expect(dialog.getByRole("heading", { name: "Suggestions" })).toBeVisible();
   await page.goBack();
   await expect(dialog).toHaveCount(0);
@@ -48,7 +48,7 @@ test("search overlay picks, chips, back, outside tap and submit", async ({ page 
   await page.mouse.click(5, 5);
   await expect(dialog).toHaveCount(0);
   await page.getByRole("button", { name: "Search articles" }).click();
-  await dialog.getByRole("textbox", { name: "Search articles" }).fill("AI");
+  await dialog.getByRole("searchbox", { name: "Search articles" }).fill("AI");
   await dialog.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page).toHaveURL(/\/search\?q=AI/);
 });
