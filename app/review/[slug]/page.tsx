@@ -1,0 +1,57 @@
+import Cover from "@/components/Cover";
+import ArticleBody from "@/components/ArticleBody";
+import Newsletter from "@/components/Newsletter";
+import ShareButtons from "@/components/ShareButtons";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { formatDate, getReview, getReviews, readingMinutes } from "@/lib/articles";
+import { siteUrl } from "@/lib/site";
+
+export async function generateStaticParams() {
+  return (await getReviews()).map((review) => ({ slug: review.slug }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const review = await getReview((await params).slug);
+  if (!review) return { title: "Not found", robots: { index: false } };
+  const url = `/review/${review.slug}`;
+  const title = review.seo?.title || review.title;
+  const description = review.seo?.description || review.excerpt;
+  return { title, description, alternates: { canonical: url }, openGraph: { type: "article", title, description, url, publishedTime: review.publishedAt, authors: [review.authorName] } };
+}
+
+export default async function ReviewPage({ params }: { params: Promise<{ slug: string }> }) {
+  const review = await getReview((await params).slug);
+  if (!review) notFound();
+  const lists = { Pros: review.pros, Cons: review.cons };
+  return (
+    <div className="py-10">
+      <article className="mx-auto max-w-3xl">
+        <nav aria-label="Breadcrumb" className="text-sm text-slate-500 dark:text-slate-400">
+          <Link href="/" className="hover:text-blue-600 dark:hover:text-blue-300">Home</Link>{" / "}
+          <Link href="/category/reviews" className="hover:text-blue-600 dark:hover:text-blue-300">Reviews</Link>{" / "}
+          <span aria-current="page">{review.title}</span>
+        </nav>
+        <p className="mt-5"><Link href="/category/reviews" className="inline-block rounded-full bg-blue-50 px-3 py-1 text-xs font-bold tracking-wide text-[#2563eb] uppercase dark:bg-slate-800 dark:text-[#93c5fd]">Reviews</Link></p>
+        <h1 className="mt-3 text-3xl leading-tight font-black tracking-tight text-[#111827] md:text-5xl dark:text-white">{review.title}</h1>
+        <p className="mt-4 text-xl leading-relaxed text-slate-600 dark:text-slate-300">{review.excerpt}</p>
+        <p className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-1 border-y border-slate-200 py-3 text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">
+          <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2563eb] text-xs font-black text-white">TN</span>
+          <Link href={`/author/${review.authorSlug}`} className="font-semibold text-[#111827] hover:text-[#2563eb] dark:text-white dark:hover:text-[#93c5fd]">{review.authorName}</Link>
+          {" · Published "}{formatDate(review.publishedAt)}{" · "}{readingMinutes(review)} min read
+          {review.rating != null && <>{" · "}★ {review.rating}/5</>}
+        </p>
+        <Cover lead image={review.mainImage ?? review.thumbnail} />
+        {review.methodology && <section className="mt-8"><h2 className="text-xl font-bold">How we reviewed it</h2><p className="mt-2 leading-relaxed text-slate-600 dark:text-slate-300">{review.methodology}</p></section>}
+        <ArticleBody body={review.body} />
+        {Object.entries(lists).map(([title, list]) => list?.length ? (
+          <section key={title} className="mt-8"><h2 className="text-xl font-bold">{title}</h2><ul className="mt-2 list-disc space-y-1 pl-5 text-slate-600 dark:text-slate-300">{list.map((item) => <li key={item}>{item}</li>)}</ul></section>
+        ) : null)}
+        {review.verdict && <section className="mt-8 rounded-2xl border border-slate-200 p-5 dark:border-slate-800"><h2 className="text-xl font-bold">Verdict</h2><p className="mt-2 leading-relaxed text-slate-600 dark:text-slate-300">{review.verdict}</p></section>}
+        <ShareButtons title={review.title} url={`${siteUrl}/review/${review.slug}`} />
+      </article>
+      <div className="mt-14"><Newsletter /></div>
+    </div>
+  );
+}
