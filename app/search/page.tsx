@@ -18,7 +18,7 @@ export default async function SearchPage({
   const category = categories.some((item) => item.slug === first(params.category)) ? first(params.category) : "";
   const tag = tags.some((item) => item.slug === first(params.tag)) ? first(params.tag) : "";
   const sort = ["newest", "oldest"].includes(first(params.sort)) ? first(params.sort) : "relevant";
-  const all = await getArticles();
+  const all = await getArticles(200);
   const found = q ? searchArticles(all, q) : all;
   const filtered = found.filter((a) =>
     (!category || a.category.slug === category) && (!tag || articleTags(a).some((item) => item.slug === tag)));
