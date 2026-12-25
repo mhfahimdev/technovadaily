@@ -37,6 +37,7 @@ export type Article = {
   thumbnail?: ArticleImage;
   mainImage?: ArticleImage;
   updatedAt?: string;
+  corrections?: { _key:string; date?:string; note:string }[];
   sources?: { _key:string; title:string; publisher:string; url:string; publicationDate?:string; accessDate?:string }[];
   body?: ArticleBlock[];
   href?: string;
@@ -101,7 +102,7 @@ const articleFields = `
   "tags": tags[defined(@->slug.current) && defined(@->title)]->{title, "slug": slug.current},
   featured, readingTime,
   mainImage { ${imageFields} }, thumbnail { ${imageFields} },
-  "updatedAt": coalesce(updatedAt, _updatedAt)
+  updatedAt
 `;
 
 const validArticle = (a: Article) => Boolean(a?.title && a.slug && a.excerpt && a.publishedAt && a.category?.slug && a.authorName && a.authorSlug);
@@ -123,7 +124,7 @@ export async function getArticlesByCategory(slug: string) {
 
 export async function getArticle(slug: string) {
   const articles = await query<Article[]>(
-    `*[${published} && slug.current == $slug][0...1] { ${articleFields}, seo, sources[]{_key,title,publisher,url,publicationDate,accessDate},
+    `*[${published} && slug.current == $slug][0...1] { ${articleFields}, seo, corrections[]{_key,date,note}, sources[]{_key,title,publisher,url,publicationDate,accessDate},
       body[]{..., _type == "imageWithAlt" => { ${imageFields} }}
     }`,
     { slug },
@@ -150,7 +151,7 @@ export async function getReviews() {
 
 export async function getReview(slug: string) {
   const reviews = await query<Review[]>(
-    `*[${publishedReview} && slug.current == $slug][0...1] { ${articleFields}, productName, methodology, pros, cons, verdict, rating, seo,
+    `*[${publishedReview} && slug.current == $slug][0...1] { ${articleFields}, productName, methodology, pros, cons, verdict, rating, seo, corrections[]{_key,date,note},
       body[]{..., _type == "imageWithAlt" => { ${imageFields} }}
     }`,
     { slug },
