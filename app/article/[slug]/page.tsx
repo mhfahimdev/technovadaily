@@ -49,16 +49,16 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     <div className="py-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <article className="mx-auto max-w-3xl">
-        <nav aria-label="Breadcrumb" className="text-sm text-slate-500">
-          <Link href="/" className="hover:text-blue-600">Home</Link> {" / "}
-          <Link href={`/category/${article.category.slug}`} className="hover:text-blue-600">{article.category.title}</Link> {" / "}
+        <nav aria-label="Breadcrumb" className="text-sm text-slate-500 dark:text-slate-400">
+          <Link href="/" className="hover:text-blue-600 dark:hover:text-blue-300">Home</Link> {" / "}
+          <Link href={`/category/${article.category.slug}`} className="hover:text-blue-600 dark:hover:text-blue-300">{article.category.title}</Link> {" / "}
           <span aria-current="page">{article.title}</span>
         </nav>
-        <p className="mt-5"><Link href={`/category/${article.category.slug}`} className="inline-block rounded-full bg-blue-50 px-3 py-1 text-xs font-bold tracking-wide text-[#2563eb] uppercase dark:bg-slate-800">{article.category.title}</Link></p>
+        <p className="mt-5"><Link href={`/category/${article.category.slug}`} className="inline-block rounded-full bg-blue-50 px-3 py-1 text-xs font-bold tracking-wide text-[#2563eb] dark:text-[#93c5fd] uppercase dark:bg-slate-800">{article.category.title}</Link></p>
         <h1 className="mt-3 text-3xl leading-tight font-black tracking-tight text-[#111827] md:text-5xl dark:text-white">{article.title}</h1>
         <p className="mt-4 text-xl leading-relaxed text-slate-600 dark:text-slate-300">{article.excerpt}</p>
         <p className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-1 border-y border-slate-200 py-3 text-sm text-slate-500 dark:border-slate-800">
-          <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2563eb] text-xs font-black text-white">TN</span><Link href={`/author/${article.authorSlug}`} className="font-semibold text-[#111827] hover:text-[#2563eb] dark:text-white">{article.authorName}</Link>
+          <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2563eb] text-xs font-black text-white">TN</span><Link href={`/author/${article.authorSlug}`} className="font-semibold text-[#111827] hover:text-[#2563eb] dark:hover:text-[#93c5fd] dark:text-white">{article.authorName}</Link>
           {" · Published "}{formatDate(article.publishedAt)}
           {updated && <> · Updated {formatDate(article.updatedAt!)}</>}
           {" · "}{readingMinutes(article)} min read
@@ -76,11 +76,11 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             </li>)}</ol>
         </section>}
         <div className="mt-10 flex flex-wrap gap-2">
-          {articleTags(article).map((tag) => <Link key={tag.slug} href={`/tag/${tag.slug}`} className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold hover:text-blue-600 dark:bg-slate-800">{tag.title}</Link>)}
+          {articleTags(article).map((tag) => <Link key={tag.slug} href={`/tag/${tag.slug}`} className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:text-blue-600 dark:hover:text-blue-300 dark:bg-slate-800">{tag.title}</Link>)}
         </div>
         <ShareButtons title={article.title} url={url} />
         <aside className="mt-10 rounded-2xl border border-slate-200 p-5 text-sm leading-6 text-slate-600 dark:border-slate-800 dark:text-slate-300">
-          <strong className="text-slate-900 dark:text-white">Corrections:</strong> we update articles when facts, prices or plans change and show the updated date above. Spot an error? <Link href="/contact" className="font-semibold text-blue-600">Contact us</Link> with the article title.
+          <strong className="text-slate-900 dark:text-white">Corrections:</strong> we update articles when facts, prices or plans change and show the updated date above. Spot an error? <Link href="/contact" className="font-semibold text-blue-600 dark:text-blue-300">Contact us</Link> with the article title.
         </aside>
       </article>
       {related.length > 0 && (
