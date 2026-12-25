@@ -23,11 +23,18 @@ test("article page opens from a category", async ({ page }) => {
 
 test("search finds articles and handles no results", async ({ page }) => {
   await page.goto("/search?q=AI");
-  await expect(page.getByText(/results? for/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Results for/ })).toBeVisible();
+  await expect(page.getByText(/articles? found\./)).toBeVisible();
   await expect(page.locator('a[href^="/article/"]').first()).toBeVisible();
 
+  await page.getByLabel("Sort", { exact: true }).selectOption("oldest");
+  await page.getByRole("button", { name: "Apply" }).click();
+  await expect(page).toHaveURL(/sort=oldest/);
+  await page.locator('main a[href*="tag=guides"]').click();
+  await expect(page).toHaveURL(/tag=guides/);
+
   await page.goto("/search?q=zzzznotfound");
-  await expect(page.getByText('0 results for “zzzznotfound”')).toBeVisible();
+  await expect(page.getByText("0 articles found.")).toBeVisible();
 });
 
 test("search overlay picks, chips, back, outside tap and submit", async ({ page }) => {

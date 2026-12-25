@@ -31,7 +31,7 @@ test("CMS routes and sitemap only expose published content", async ({ page, requ
 test("mobile search handles repeated parameters and invalid pages", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/search?q=AI&q=other&page=bad");
-  await expect(page.getByRole("textbox", { name: "Search articles" })).toHaveValue("AI");
+  await expect(page.getByRole("searchbox", { name: "Search articles" })).toHaveValue("AI");
   await expect(page.locator('a[href="/article/guide"]').first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });
