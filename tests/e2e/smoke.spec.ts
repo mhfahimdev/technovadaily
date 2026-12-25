@@ -60,6 +60,13 @@ test("search overlay picks, chips, back, outside tap and submit", async ({ page 
   await expect(page).toHaveURL(/\/search\?q=AI/);
 });
 
+test("ai tools directory and reviews category load", async ({ page }) => {
+  await page.goto("/ai-tools");
+  await expect(page.getByRole("heading", { name: "AI tools directory" })).toBeVisible();
+  await page.goto("/category/reviews");
+  await expect(page.getByRole("heading", { name: "Reviews", exact: true })).toBeVisible();
+});
+
 test("unknown page shows the custom 404", async ({ page }) => {
   const response = await page.goto("/this-page-does-not-exist");
   expect(response?.status()).toBe(404);
