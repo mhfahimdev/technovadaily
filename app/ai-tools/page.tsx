@@ -25,8 +25,8 @@ export default async function Directory({searchParams}:{searchParams:Promise<Rec
   };
   return <div className="space-y-8 py-10">
     <h1 className="text-4xl font-black">AI tools directory</h1>
-    <form className="flex flex-wrap gap-3 [&_select]:max-w-full [&_select]:rounded-lg [&_select]:border [&_select]:p-2 dark:[&_select]:bg-slate-900">
-      <input name="q" aria-label="Search tools" placeholder="Search tools" maxLength={100} defaultValue={q} className="min-w-0 rounded-lg border p-2"/>
+    <form className="flex flex-wrap gap-3 [&_select]:max-w-full [&_select]:rounded-lg [&_select]:border [&_select]:bg-white [&_select]:p-2 [&_select]:text-slate-900 dark:[&_select]:border-slate-700 dark:[&_select]:bg-slate-900 dark:[&_select]:text-slate-100">
+      <input name="q" aria-label="Search tools" placeholder="Search tools" maxLength={100} defaultValue={q} className="min-w-0 rounded-lg border border-slate-300 bg-white p-2 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"/>
       {Object.entries(filters).map(([key,options])=><select key={key} name={key} aria-label={key} defaultValue={read(key)}>
         {key!=="sort" && <option value="">Any {key}</option>}
         {options.map(([value,label])=><option key={value} value={value}>{label}</option>)}
@@ -39,10 +39,10 @@ export default async function Directory({searchParams}:{searchParams:Promise<Rec
     {!tools.length && <p>{all.length ? "No matching tools. Try fewer filters." : "No tools published yet."} <Link className="underline" href="/category/ai-tools">Browse AI tools articles</Link></p>}
     <div className="grid gap-5 md:grid-cols-3">{tools.slice((page-1)*12,page*12).map(t=>{
       const logo=frame(t.logo,false);
-      return <Link key={t.slug} href={"/ai-tools/"+t.slug} className="space-y-2 rounded-2xl border border-slate-300 p-5 hover:border-blue-600">
+      return <Link key={t.slug} href={"/ai-tools/"+t.slug} className="space-y-2 rounded-2xl border border-slate-300 p-5 hover:border-blue-600 dark:border-slate-700">
         {logo && <Image {...logo} alt={t.logo?.alt||""} className="h-12 w-12 object-contain"/>}
-        <h2 className="text-xl font-bold">{t.title}</h2><p>{t.excerpt}</p>
-        <p>{[t.category,t.pricing && pricing[t.pricing],...(t.platforms??[])].filter(Boolean).join(" · ")}</p>
+        <h2 className="text-xl font-bold">{t.title}</h2><p className="text-slate-600 dark:text-slate-300">{t.excerpt}</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">{[t.category,t.pricing && pricing[t.pricing],...(t.platforms??[])].filter(Boolean).join(" · ")}</p>
       </Link>;
     })}</div>
     <nav aria-label="Directory pages">{[page-1,page+1].filter(n=>n>0 && n<=pages).map(n=>
