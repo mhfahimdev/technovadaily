@@ -1,6 +1,6 @@
 import Contact from "@/components/Contact";
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: "Contact", alternates: { canonical: "/contact" } };
+export const metadata: Metadata = { title: "Contact", description: "Contact TechNovaDaily for editorial corrections, partnerships, advertising and technical support.", alternates: { canonical: "/contact" } };
 export default function Page() {
   return (
     <div className="mx-auto max-w-3xl py-10">
