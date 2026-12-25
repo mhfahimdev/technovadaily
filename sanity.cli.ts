@@ -3,5 +3,5 @@ import {dataset, projectId} from "./sanity/env";
 
 export default defineCliConfig({
   api: {projectId, dataset},
-  deployment: {autoUpdates: true},
+  deployment: {appId: "gnaeomqlhyv7k6v0e58djqhb", autoUpdates: true},
 });

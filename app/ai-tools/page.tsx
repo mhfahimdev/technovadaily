@@ -4,7 +4,7 @@ import { directory } from "@/lib/tools";
 import { types, pricing } from "@/lib/tool-options";
 import { frame } from "@/lib/media";
 
-export const metadata = {title:"AI tools directory", alternates:{canonical:"/ai-tools"}};
+export const metadata = {title:"AI tools directory", description:"Browse AI tools by category, pricing and platform.", alternates:{canonical:"/ai-tools"}};
 
 export default async function Directory({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}) {
   const params = await searchParams;

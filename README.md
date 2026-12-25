@@ -29,6 +29,7 @@ Copy `.env.example` to `.env.local` and set:
 - `NEXT_PUBLIC_SITE_URL` — public site origin, without a path
 - `NEXT_PUBLIC_SANITY_PROJECT_ID` — Sanity project ID
 - `NEXT_PUBLIC_SANITY_DATASET` — Sanity dataset name
+- Server-only contact/analytics variables are listed in `.env.example` (`CONTACT_FROM`, `CONTACT_TO`, `RESEND_API_KEY`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_VERCEL_METRICS`). Never commit real values.
 
 Set the same variables in the hosting provider before building. No secret token is needed for the public read-only dataset.
 
@@ -44,7 +45,7 @@ npm run studio:dev
 npm run studio:build
 ```
 
-`npm run studio:deploy` deploys the Studio to Sanity hosting. Run it only when you are ready to publish the Studio; it is not part of the website deployment.
+`npm run studio:deploy` deploys the Studio manually. Note: merging Sanity schema/config changes to `main` also auto-deploys Studio via GitHub Actions (`.github/workflows/sanity-studio.yml`, needs the `SANITY_AUTH_TOKEN` repository secret).
 
 ## Verification and deployment
 

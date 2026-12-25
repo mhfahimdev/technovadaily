@@ -60,12 +60,13 @@ export async function query<T>(groq: string, params: Record<string, string> = {}
   for (const [name, value] of Object.entries(params)) {
     url.searchParams.set(`$${name}`, JSON.stringify(value));
   }
-  const response = await fetch(url, { next: { revalidate: 300 } });
+  const response = await fetch(url, { next: { revalidate: 300 }, signal: AbortSignal.timeout(10000) });
   if (!response.ok) {
     throw new Error("Articles could not be loaded.");
   }
-  const data = (await response.json()) as { result: T };
-  return data.result;
+  const data: unknown = await response.json();
+  if (!data || typeof data !== "object" || !("result" in data)) throw new Error("Articles could not be loaded.");
+  return (data as { result: T }).result;
 }
 
 const published = `_type == "article" && status == "published" &&
@@ -93,17 +94,21 @@ const articleFields = `
   "updatedAt": coalesce(updatedAt, _updatedAt)
 `;
 
-export function getArticles() {
-  return query<Article[]>(
+const validArticle = (a: Article) => Boolean(a?.title && a.slug && a.excerpt && a.publishedAt && a.category?.slug && a.authorName && a.authorSlug);
+
+export async function getArticles() {
+  const articles = await query<Article[]>(
     `*[${published}] | order(dateTime(publishedAt) desc, _id asc) { ${articleFields} }`,
   );
+  return Array.isArray(articles) ? articles.filter(validArticle) : [];
 }
 
-export function getArticlesByCategory(slug: string) {
-  return query<Article[]>(
+export async function getArticlesByCategory(slug: string) {
+  const articles = await query<Article[]>(
     `*[${published} && category->slug.current == $slug] | order(dateTime(publishedAt) desc, _id asc) { ${articleFields} }`,
     { slug },
   );
+  return Array.isArray(articles) ? articles.filter(validArticle) : [];
 }
 
 export async function getArticle(slug: string) {
@@ -113,7 +118,7 @@ export async function getArticle(slug: string) {
     }`,
     { slug },
   );
-  return articles[0] ?? null;
+  return Array.isArray(articles) && articles[0] && validArticle(articles[0]) ? articles[0] : null;
 }
 
 export function searchArticles(articles: Article[], term: string) {
@@ -150,7 +155,7 @@ export function articleTags(article: Article): Tag[] {
   const text = `${article.title} ${article.excerpt} ${article.category.title}`.toLowerCase();
   const matches = (word: string) => new RegExp(`(^|[^a-z0-9])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z0-9]|$)`).test(text);
   const found = tagRules.filter((rule) => rule.words.some(matches)).map((rule) => rule.tag);
-  return found.length ? found : [{ title: article.category.title, slug: article.category.slug }];
+  return found;
 }
 
 export function readingMinutes(article: Article) {

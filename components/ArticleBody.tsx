@@ -64,7 +64,7 @@ export default function ArticleBody({ body = [] }: { body?: ArticleBlock[] | nul
           blockquote: ({ children }) => <blockquote className="border-l-4 border-blue-600 pl-4 italic">{children}</blockquote>,
         },
         marks: {
-          link: ({ value, children }) => typeof value?.href === "string" && /^(https?:\/\/|mailto:)/i.test(value.href)
+          link: ({ value, children }) => typeof value?.href === "string" && (/^(https?:\/\/|mailto:)/i.test(value.href) || /^\/(?!\/)[a-z0-9\-\/_?=&%#]*$/i.test(value.href))
             ? <a className="underline" rel="noopener noreferrer" href={value.href}>{children}</a> : <>{children}</>,
         },
       }} />

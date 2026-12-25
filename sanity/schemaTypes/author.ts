@@ -11,7 +11,6 @@ export const author = defineType({
     defineField({name: "role", title: "Role", type: "string"}),
     defineField({name: "image", title: "Photo", type: "imageWithAlt"}),
     defineField({name: "bio", title: "Bio", type: "text", rows: 4}),
-    defineField({name: "email", title: "Email", type: "string", validation: (rule) => rule.email()}),
     defineField({
       name: "socialLinks",
       title: "Social links",

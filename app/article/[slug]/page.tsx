@@ -16,7 +16,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const article = await getArticle((await params).slug);
-  if (!article) return {};
+  if (!article) return { title: "Not found", robots: { index: false } };
   const url = `/article/${article.slug}`;
   const title = article.seo?.title || article.title;
   const description = article.seo?.description || article.excerpt;

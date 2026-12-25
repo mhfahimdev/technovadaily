@@ -1,7 +1,7 @@
 import Cover from "./Cover";
 import CategoryPill from "./CategoryPill";
 import Link from "next/link";
-import { Article, formatDate } from "@/lib/articles";
+import { type Article, formatDate } from "@/lib/articles";
 
 export default function ArticleCard({ article }: { article: Article }) {
   return (

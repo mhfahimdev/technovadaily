@@ -17,11 +17,7 @@ npm test
 npm run build
 ```
 
-Run the end-to-end tests as well when a browser is available:
-
-```bash
-npm run test:e2e
-```
+End-to-end tests need the fixture build first (see README "Verification and deployment"); do not run them against production data. CI also runs `npm run studio:check` and `npm run studio:build`. Or run `npm run verify` for lint, typecheck, unit tests, Studio check and build.
 
 ## Merge steps
 

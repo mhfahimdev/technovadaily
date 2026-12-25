@@ -9,7 +9,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const articles = await getArticles();
   const tag = articles.flatMap(articleTags).find((item) => item.slug === slug) ?? tags.find((item) => item.slug === slug);
-  if (!tag) return {};
+  if (!tag) return { title: "Not found", robots: { index: false } };
   return { title: tag.title, description: `Articles about ${tag.title} from TechNovaDaily.`, alternates: { canonical: `/tag/${tag.slug}` } };
 }
 
