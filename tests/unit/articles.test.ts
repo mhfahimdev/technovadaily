@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   articleTags,
+  clampLimit,
+  dedupeBySlug,
   categories,
   formatDate,
   headingId,
@@ -80,5 +82,14 @@ describe("editorial overrides", () => {
 
   it.each([NaN, Infinity, 1.5])("defaults invalid page %s to the first", page => {
     expect(paginate([1, 2], page, 1)).toMatchObject({ current: 1, items: [1] });
+  });
+});
+
+describe("query bounds", () => {
+  it("clamps limits and dedupes by slug", () => {
+    expect(clampLimit(0)).toBe(1);
+    expect(clampLimit(9999)).toBe(200);
+    expect(clampLimit(NaN)).toBe(200);
+    expect(dedupeBySlug([{ slug: "a" }, { slug: "a" }, { slug: "b" }])).toHaveLength(2);
   });
 });

@@ -8,11 +8,11 @@ import ArticleCard from "@/components/ArticleCard";
 import Corrections from "@/components/Corrections";
 import Newsletter from "@/components/Newsletter";
 import ShareButtons from "@/components/ShareButtons";
-import { articleTags, formatDate, getArticle, getArticles, getArticlesByCategory, readingMinutes } from "@/lib/articles";
+import { articleTags, formatDate, getArticle, getArticlesByCategory, getSlugs, readingMinutes } from "@/lib/articles";
 import { siteName, siteUrl } from "@/lib/site";
 
 export async function generateStaticParams() {
-  return (await getArticles()).map((article) => ({ slug: article.slug }));
+  return getSlugs("article");
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -34,11 +34,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
   const article = await getArticle((await params).slug);
   if (!article) notFound();
-  const related = (await getArticlesByCategory(article.category.slug)).filter((item) => item.slug !== article.slug).slice(0, 3);
+  const related = (await getArticlesByCategory(article.category.slug, 4)).filter((item) => item.slug !== article.slug).slice(0, 3);
   const url = `${siteUrl}/article/${article.slug}`;
   const updated = article.updatedAt && article.updatedAt.slice(0, 10) !== article.publishedAt.slice(0, 10);
   const jsonLd = [
-    { "@context": "https://schema.org", "@type": "Article", headline: article.title, image: frame(article.mainImage ?? article.thumbnail)?.src || siteUrl + "/opengraph-image", description: article.excerpt, datePublished: article.publishedAt, dateModified: article.updatedAt ?? article.publishedAt, author: { "@type": "Organization", name: article.authorName }, publisher: { "@type": "Organization", name: siteName }, mainEntityOfPage: url },
+    { "@context": "https://schema.org", "@type": "Article", headline: article.title, image: frame(article.mainImage ?? article.thumbnail)?.src || siteUrl + "/opengraph-image", description: article.excerpt, datePublished: article.publishedAt, dateModified: article.updatedAt ?? article.publishedAt, author: { "@type": "Person", name: article.authorName, url: `${siteUrl}/author/${article.authorSlug}` }, publisher: { "@type": "Organization", name: siteName }, mainEntityOfPage: url },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
       { "@type": "ListItem", position: 2, name: article.category.title, item: `${siteUrl}/category/${article.category.slug}` },

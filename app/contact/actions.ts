@@ -11,14 +11,15 @@ export async function submit(_previous: string, form: FormData) {
   const unavailable = "Delivery could not be confirmed. Please try again later.";
   if (!url?.startsWith("https://") || !token || !key || !from || !to) return unavailable;
   const hash = (value: string) => createHash("sha256").update(value).digest("hex");
-  const ip = (await headers()).get("x-vercel-forwarded-for") || "local";
+  const ip = (await headers()).get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
+  if (!ip && process.env.NODE_ENV === "production") return unavailable;
   const id = hash(JSON.stringify(input));
   try {
     const rate = await fetch(url + "/multi-exec", {
       method: "POST", signal: AbortSignal.timeout(5000),
       headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
       body: JSON.stringify([
-        ["INCR", "contact:" + hash(ip)], ["EXPIRE", "contact:" + hash(ip), 600, "NX"],
+        ["INCR", "contact:" + hash(ip || "local")], ["EXPIRE", "contact:" + hash(ip || "local"), 600, "NX"],
         ["INCR", "contact-email:" + hash(input.email.toLowerCase())], ["EXPIRE", "contact-email:" + hash(input.email.toLowerCase()), 600, "NX"],
         ["SET", "sent:" + id, "1", "NX", "EX", 60],
       ]),

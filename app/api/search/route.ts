@@ -4,7 +4,7 @@ export const revalidate = 300;
 
 export async function GET() {
   try {
-    const articles: SearchArticle[] = (await getArticles()).slice(0, 100).map((article) => ({
+    const articles: SearchArticle[] = (await getArticles(100)).map((article) => ({
       title: article.title,
       slug: article.slug,
       excerpt: article.excerpt,

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: "Privacy Policy", alternates: { canonical: "/privacy" } };
+export const metadata: Metadata = { title: "Privacy Policy", description: "How TechNovaDaily handles personal data, analytics consent, newsletter signups and contact messages.", alternates: { canonical: "/privacy" } };
 export default function Page() {
   return (
     <div className="mx-auto max-w-3xl py-10">
