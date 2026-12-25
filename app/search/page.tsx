@@ -28,9 +28,9 @@ export default async function SearchPage({
           name="q" aria-label="Search articles"
           defaultValue={q}
           placeholder="Search articles…"
-          className="min-w-0 w-full rounded-full border border-slate-300 px-5 py-3 text-base outline-none focus:border-blue-600 dark:border-slate-700 dark:bg-slate-900"
+          className="min-w-0 w-full rounded-full border border-slate-300 bg-white px-5 py-3 text-base text-slate-900 outline-none focus:border-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
         />
-        <select name="category" defaultValue={category} aria-label="Category" className="rounded-full border border-slate-300 px-4 py-3 dark:border-slate-700 dark:bg-slate-900">
+        <select name="category" defaultValue={category} aria-label="Category" className="rounded-full border border-slate-300 bg-white px-4 py-3 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
           <option value="">All categories</option>
           {categories.map((item) => <option key={item.slug} value={item.slug}>{item.title}</option>)}
         </select>
@@ -43,7 +43,7 @@ export default async function SearchPage({
           <a
             key={term}
             href={`/search?q=${term}`}
-            className="rounded-full bg-slate-100 px-4 py-2 font-semibold hover:text-blue-600 dark:bg-slate-800"
+            className="rounded-full bg-slate-100 px-4 py-2 font-semibold text-slate-800 dark:text-slate-100 hover:text-blue-600 dark:hover:text-blue-300 dark:bg-slate-800"
           >
             Try “{term}”
           </a>
