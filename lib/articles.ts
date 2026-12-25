@@ -39,6 +39,16 @@ export type Article = {
   updatedAt?: string;
   sources?: { _key:string; title:string; publisher:string; url:string; publicationDate?:string; accessDate?:string }[];
   body?: ArticleBlock[];
+  href?: string;
+  rating?: number;
+};
+
+export type Review = Article & {
+  productName: string;
+  methodology?: string;
+  pros?: string[];
+  cons?: string[];
+  verdict?: string;
 };
 
 export const categories: Category[] = [
@@ -119,6 +129,34 @@ export async function getArticle(slug: string) {
     { slug },
   );
   return Array.isArray(articles) && articles[0] && validArticle(articles[0]) ? articles[0] : null;
+}
+
+const publishedReview = `_type == "review" && status == "published" &&
+  dateTime(publishedAt) <= dateTime(now()) && defined(slug.current) &&
+  defined(author->slug.current)`;
+
+const toReview = (review: Review): Review => ({
+  ...review,
+  category: review.category?.slug ? review.category : { title: "Reviews", slug: "reviews" },
+  href: `/review/${review.slug}`,
+});
+
+export async function getReviews() {
+  const reviews = await query<Review[]>(
+    `*[${publishedReview}] | order(dateTime(publishedAt) desc, _id asc) { ${articleFields}, productName, rating }`,
+  );
+  return Array.isArray(reviews) ? reviews.filter((r) => r?.title && r.slug && r.excerpt && r.publishedAt && r.authorName).map(toReview) : [];
+}
+
+export async function getReview(slug: string) {
+  const reviews = await query<Review[]>(
+    `*[${publishedReview} && slug.current == $slug][0...1] { ${articleFields}, productName, methodology, pros, cons, verdict, rating, seo,
+      body[]{..., _type == "imageWithAlt" => { ${imageFields} }}
+    }`,
+    { slug },
+  );
+  const review = Array.isArray(reviews) ? reviews[0] : null;
+  return review?.title && review.slug && review.excerpt && review.publishedAt && review.authorName ? toReview(review) : null;
 }
 
 export type SearchArticle = Pick<Article, "title" | "slug" | "excerpt" | "category" | "featured">;
