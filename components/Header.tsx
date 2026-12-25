@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { categories } from "@/lib/articles";
 import ThemeToggle from "@/components/ThemeToggle";
 import JoinFree from "@/components/JoinFree";
+import SearchOverlay from "@/components/SearchOverlay";
 
 function CategoryLink({ slug, title, pathname, className, onClick }: {
   slug: string;
@@ -24,6 +25,7 @@ function CategoryLink({ slug, title, pathname, className, onClick }: {
 
 export default function Header() {
   const [open, setOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -51,9 +53,9 @@ export default function Header() {
             ))}
           </nav>
           <div className="ml-auto flex shrink-0 items-center justify-self-end gap-1.5 sm:gap-2 xl:ml-0">
-            <Link href="/search" aria-label="Search articles" className="flex h-9 w-9 items-center justify-center rounded-full text-slate-700 hover:bg-slate-100 hover:text-blue-600 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-blue-300">
+            <button type="button" onClick={() => { setOpen(false); setSearchOpen(true); }} aria-haspopup="dialog" aria-label="Search articles" className="flex h-9 w-9 items-center justify-center rounded-full text-slate-700 hover:bg-slate-100 hover:text-blue-600 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-blue-300">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" /></svg>
-            </Link>
+            </button>
             <ThemeToggle />
             <JoinFree label="Subscribe" className="hidden rounded-[11px] bg-[#2563eb] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#1d4ed8] md:block" />
             <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? "Close menu" : "Open menu"} className="flex h-9 w-9 items-center justify-center rounded-[11px] border border-slate-200 text-slate-800 hover:bg-slate-100 xl:hidden dark:text-white dark:hover:bg-slate-800">
@@ -73,6 +75,7 @@ export default function Header() {
           </nav>
         )}
       </header>
+      <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
     </>
   );
 }
