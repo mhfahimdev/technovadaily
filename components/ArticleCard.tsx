@@ -6,7 +6,7 @@ import { type Article, formatDate } from "@/lib/articles";
 export default function ArticleCard({ article }: { article: Article }) {
   return (
     <article className="group flex h-full flex-col">
-      <Cover image={article.thumbnail?.url ? article.thumbnail : article.mainImage} />
+      <Cover slug={article.slug} image={article.thumbnail?.url ? article.thumbnail : article.mainImage} />
       <CategoryPill slug={article.category.slug} title={article.category.title} />
       <h2 className="mt-2 text-xl leading-snug font-bold text-slate-900 dark:text-white">
         <Link prefetch={false} href={article.href ?? `/article/${article.slug}`} className="hover:text-blue-600 dark:hover:text-blue-300">

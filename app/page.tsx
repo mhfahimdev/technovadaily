@@ -26,7 +26,7 @@ export default async function HomePage() {
             <p className="mt-4 text-sm font-medium text-slate-500 dark:text-slate-400">{lead.authorName} · {formatDate(lead.publishedAt)}</p>
             <Link href={`/article/${lead.slug}`} className="mt-5 inline-block rounded-full bg-[#2563eb] px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700">Read story</Link>
           </div>
-          <Cover lead image={lead.mainImage ?? lead.thumbnail} />
+          <Cover slug={lead.slug} lead image={lead.mainImage ?? lead.thumbnail} />
         </section>
       )}
       <section className="mt-10 rounded-[18px] border border-slate-200 p-5 dark:border-slate-800">
