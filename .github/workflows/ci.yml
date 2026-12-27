@@ -45,5 +45,21 @@ jobs:
           server=$!
           trap 'kill "$server" || true' EXIT
           curl --retry 12 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3100/ -o /dev/null
-          npx --yes lighthouse@13.0.1 http://127.0.0.1:3100/ --chrome-flags="--headless" --output=json --output-path="$RUNNER_TEMP/lab.json" --quiet
-          node -e 'const r=require(process.env.RUNNER_TEMP+"/lab.json"); for(const c of Object.values(r.categories)) console.log(c.title,c.score); for(const k of ["largest-contentful-paint","cumulative-layout-shift","total-blocking-time"]) console.log(k,r.audits[k].numericValue); for(const a of Object.values(r.audits)) if(a.score!==null && a.score<0.9) console.log(a.id,a.displayValue)'
+          # Use the full Chromium executable pinned by the project's Playwright lockfile.
+          export CHROME_PATH="$(node -e 'process.stdout.write(require("@playwright/test").chromium.executablePath())')"
+          test -x "$CHROME_PATH"
+          "$CHROME_PATH" --version
+          npx --yes lighthouse@13.9.1 --version
+          # Retry only the known transient trace-capture failure. Other errors stay fatal.
+          for attempt in 1 2 3; do
+            rm -f "$RUNNER_TEMP/lab.json"
+            if npx --yes lighthouse@13.9.1 http://127.0.0.1:3100/ --chrome-flags="--headless --disable-dev-shm-usage" --no-enable-error-reporting --output=json --output-path="$RUNNER_TEMP/lab.json" --quiet 2>&1 | tee "$RUNNER_TEMP/lighthouse.log"; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ] || ! grep -q 'NO_NAVSTART' "$RUNNER_TEMP/lighthouse.log"; then
+              exit 1
+            fi
+            echo "Lighthouse trace capture failed (NO_NAVSTART); retrying with a fresh browser."
+            sleep 2
+          done
+          node -e 'const r=require(process.env.RUNNER_TEMP+"/lab.json"); if(r.runtimeError) throw new Error(JSON.stringify(r.runtimeError)); if(!Number.isFinite(r.categories?.performance?.score)) throw new Error("Missing performance score"); for(const c of Object.values(r.categories)) console.log(c.title,c.score); for(const k of ["largest-contentful-paint","cumulative-layout-shift","total-blocking-time"]) { const v=r.audits[k]?.numericValue; if(!Number.isFinite(v)) throw new Error("Missing metric: "+k); console.log(k,v); } for(const a of Object.values(r.audits)) if(a.score!==null && a.score<0.9) console.log(a.id,a.displayValue)'
