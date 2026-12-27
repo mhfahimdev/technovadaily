@@ -44,7 +44,7 @@ export default function Header() {
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95">
         <div className="mx-auto flex min-h-14 max-w-[1240px] items-center gap-1.5 px-3 sm:gap-3 sm:px-5 xl:grid xl:grid-cols-[1fr_auto_1fr]">
           <Link href="/" aria-label="TechNovaDaily home" className="shrink-0 justify-self-start text-base font-black tracking-tight text-slate-900 sm:text-2xl xl:text-[22px] dark:text-white">
-            <span aria-hidden="true" className="mr-2 inline-flex h-8 w-8 items-center justify-center rounded-[11px] bg-[#2563eb] align-middle text-base font-black text-white sm:h-10 sm:w-10">N</span>
+            <span aria-hidden="true" className="mr-2 inline-flex h-8 w-8 items-center justify-center rounded-[11px] bg-[#2563eb] align-middle text-xs font-black tracking-tight text-white sm:h-10 sm:w-10 sm:text-sm">TN</span>
             Tech<span className="text-[#2563eb] dark:text-[#93c5fd]">Nova</span>Daily
           </Link>
           <nav aria-label="Sections" className="hidden items-center justify-center gap-x-3.5 text-sm font-medium whitespace-nowrap text-slate-700 xl:flex dark:text-slate-200">

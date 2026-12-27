@@ -40,10 +40,59 @@ jobs:
           npm run test:e2e
       - name: Measure mobile fixture homepage
         if: github.event_name == 'pull_request'
+        shell: bash
         run: |
-          NODE_OPTIONS="--import=$GITHUB_WORKSPACE/tests/sanity-fixture.mjs" npm run start -- --hostname 127.0.0.1 --port 3100 &
+          set -euo pipefail
+          NODE_OPTIONS="--import=$GITHUB_WORKSPACE/tests/sanity-fixture.mjs" node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3100 &
           server=$!
-          trap 'kill "$server" || true' EXIT
+          chrome_pid=""
+          profile=""
+          cleanup_browser() {
+            if [ -n "$chrome_pid" ]; then
+              kill "$chrome_pid" 2>/dev/null || true
+              wait "$chrome_pid" 2>/dev/null || true
+            fi
+            if [ -n "$profile" ]; then rm -rf "$profile"; fi
+          }
+          trap 'cleanup_browser; kill "$server" 2>/dev/null || true' EXIT
           curl --retry 12 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3100/ -o /dev/null
-          npx --yes lighthouse@13.0.1 http://127.0.0.1:3100/ --chrome-flags="--headless" --output=json --output-path="$RUNNER_TEMP/lab.json" --quiet
-          node -e 'const r=require(process.env.RUNNER_TEMP+"/lab.json"); for(const c of Object.values(r.categories)) console.log(c.title,c.score); for(const k of ["largest-contentful-paint","cumulative-layout-shift","total-blocking-time"]) console.log(k,r.audits[k].numericValue); for(const a of Object.values(r.audits)) if(a.score!==null && a.score<0.9) console.log(a.id,a.displayValue)'
+          export CHROME_PATH="$(node -e 'process.stdout.write(require("@playwright/test").chromium.executablePath())')"
+          test -x "$CHROME_PATH"
+          "$CHROME_PATH" --version
+          npx --yes lighthouse@13.9.1 --version
+          for attempt in 1 2 3; do
+            cleanup_browser
+            chrome_pid=""
+            profile="$(mktemp -d "$RUNNER_TEMP/lighthouse-profile.XXXXXX")"
+            rm -f "$RUNNER_TEMP/lab.json"
+            # Local synthetic fixture only, on an isolated hosted runner; match Playwright's sandbox setting.
+            "$CHROME_PATH" --headless --no-sandbox --disable-dev-shm-usage --no-first-run --no-default-browser-check --remote-debugging-address=127.0.0.1 --remote-debugging-port=0 --user-data-dir="$profile" about:blank >"$RUNNER_TEMP/chrome.log" 2>&1 &
+            chrome_pid=$!
+            port=""
+            for tick in $(seq 1 30); do
+              if ! kill -0 "$chrome_pid" 2>/dev/null; then break; fi
+              if [ -s "$profile/DevToolsActivePort" ]; then
+                port="$(head -n 1 "$profile/DevToolsActivePort")"
+                if curl --max-time 2 -fsS "http://127.0.0.1:$port/json/version" > /dev/null; then break; fi
+                port=""
+              fi
+              sleep 1
+            done
+            if [ -z "$port" ]; then
+              cat "$RUNNER_TEMP/chrome.log"
+              echo "Chromium did not expose a usable debugging port."
+              if [ "$attempt" -eq 3 ]; then exit 1; fi
+              continue
+            fi
+            echo "Chromium debugging endpoint ready on port $port"
+            if npx --yes lighthouse@13.9.1 http://127.0.0.1:3100/ --hostname=127.0.0.1 --port="$port" --no-enable-error-reporting --output=json --output-path="$RUNNER_TEMP/lab.json" 2>&1 | tee "$RUNNER_TEMP/lighthouse.log"; then
+              if [ -s "$RUNNER_TEMP/lab.json" ]; then break; fi
+              echo "Lighthouse returned without a report."
+              exit 1
+            fi
+            if [ "$attempt" -eq 3 ] || ! grep -Eq 'NO_NAVSTART|waiting for dynamic debugging port|ECONNREFUSED|Target closed' "$RUNNER_TEMP/lighthouse.log"; then
+              exit 1
+            fi
+            echo "Transient browser or trace failure; retrying with a fresh profile."
+          done
+          node -e 'const r=require(process.env.RUNNER_TEMP+"/lab.json"); if(r.runtimeError) throw new Error(JSON.stringify(r.runtimeError)); if(!Number.isFinite(r.categories?.performance?.score)) throw new Error("Missing performance score"); for(const c of Object.values(r.categories)) console.log(c.title,c.score); for(const k of ["largest-contentful-paint","cumulative-layout-shift","total-blocking-time"]) { const v=r.audits[k]?.numericValue; if(!Number.isFinite(v)) throw new Error("Missing metric: "+k); console.log(k,v); } for(const a of Object.values(r.audits)) if(a.score!==null && a.score<0.9) console.log(a.id,a.displayValue)'

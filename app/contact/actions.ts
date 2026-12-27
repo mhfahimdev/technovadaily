@@ -2,6 +2,7 @@
 
 import { createHash } from "node:crypto";
 import { headers } from "next/headers";
+import { checkRateLimit, getRedis, redisNamespace } from "@/lib/redis";
 import { validate } from "@/lib/contact";
 
 export async function submit(_previous: string, form: FormData) {
@@ -15,21 +16,10 @@ export async function submit(_previous: string, form: FormData) {
   if (!ip && process.env.NODE_ENV === "production") return unavailable;
   const id = hash(JSON.stringify(input));
   try {
-    const rate = await fetch(url + "/multi-exec", {
-      method: "POST", signal: AbortSignal.timeout(5000),
-      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-      body: JSON.stringify([
-        ["INCR", "contact:" + hash(ip || "local")], ["EXPIRE", "contact:" + hash(ip || "local"), 600, "NX"],
-        ["INCR", "contact-email:" + hash(input.email.toLowerCase())], ["EXPIRE", "contact-email:" + hash(input.email.toLowerCase()), 600, "NX"],
-        ["SET", "sent:" + id, "1", "NX", "EX", 60],
-      ]),
-    });
-    if (!rate.ok) return unavailable;
-    const results = await rate.json();
-    if (!Number.isInteger(results[0]?.result) || results.some((r: {error?: string}) => r.error)) return unavailable;
-    if (results[0].result > 5) return "Too many requests. Please wait ten minutes.";
-    if (results[2]?.result > 3) return "Too many requests. Please wait ten minutes.";
-    if (results[4]?.result !== "OK") return "Duplicate request. Please wait a minute.";
+    if (!await checkRateLimit("contact", ip || "local", input.email)) return "Too many requests. Please wait ten minutes.";
+    const redis = getRedis();
+    const lockKey = redisNamespace() + ":sent:" + id;
+    if (await redis.set(lockKey, "1", { nx: true, ex: 60 }) !== "OK") return "Duplicate request. Please wait a minute.";
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST", signal: AbortSignal.timeout(10000),
       headers: { Authorization: "Bearer " + key, "Content-Type": "application/json", "Idempotency-Key": id },
@@ -37,7 +27,7 @@ export async function submit(_previous: string, form: FormData) {
         text: [input.category, input.name, input.email, input.message].join("\n\n") }),
     });
     if (response.ok && (await response.json()).id) return "accepted";
-    await fetch(url + "/del/sent:" + id, { method: "POST", signal: AbortSignal.timeout(5000), headers: { Authorization: "Bearer " + token } }).catch(() => undefined);
+    await redis.del(lockKey).catch(() => undefined);
     console.error("contact delivery failed", response.status);
     return unavailable;
   } catch (error) {
