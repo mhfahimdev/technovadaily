@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import { indexable, siteDescription, siteLogo, siteName, siteOgImage, siteUrl } from "@/lib/site";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="content" tabIndex={-1} className="mx-auto max-w-[1240px] px-4 sm:px-5">{children}</main>
         <Footer />
         <Suspense fallback={null}><Metrics /></Suspense>
+        <Analytics />
       </body>
     </html>
   );
