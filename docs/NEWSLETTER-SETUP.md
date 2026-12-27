@@ -1,6 +1,6 @@
 # TechNovaDaily Weekly — setup and release checklist
 
-The direct signup is disabled by default. The existing hosted link remains available. No new dependencies, database or email provider are required.
+The direct signup is disabled by default. The existing hosted link remains available. The Redis and rate-limiting SDKs use the existing Upstash database; no additional database or email provider is required.
 
 ## Kit setup (account owner)
 1. Open https://app.kit.com/ and choose Grow → Landing Pages & Forms. Verify the hosted signup URL in an ordinary browser. Create/select a dedicated newsletter form.
@@ -14,3 +14,6 @@ Every Monday prepare a draft from published Sanity articles (no drafts/future ar
 
 ## Analytics and rollback
 Track confirmed subscriptions, delivery, clicks, unsubscribes and bounces in Kit. Website newsletter_click tracks hosted-link clicks only; do not interpret as signup completion. Verify dashboards with test data and consent settings. To roll back set NEWSLETTER_ENABLED=0 and redeploy; hosted link remains. Do not promote until CI and live preview tests pass.
+
+## Redis SDK
+The server-only `lib/redis.ts` lazily initializes the official Upstash Redis client and uses sliding 10-minute windows: five attempts per IP, two per newsletter email and three per contact email. Keys are HMAC-hashed and namespaced per deployment environment and endpoint. Redis errors and fail-open timeout responses block sending. Contact duplicate locks retain their 60-second TTL. CI uses mocks; verify real limits and recovery with controlled preview addresses before promoting.

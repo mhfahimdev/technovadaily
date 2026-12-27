@@ -1,32 +1,43 @@
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { submit } from "@/app/contact/actions";
+import { checkRateLimit } from "@/lib/redis";
 
-vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
-afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
-
-it.each([true, false])("requires provider confirmation (%s)", async confirmed => {
+const mocks=vi.hoisted(()=>({set:vi.fn(),del:vi.fn()}));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({"x-vercel-forwarded-for":"192.0.2.1"}) }));
+vi.mock("@/lib/redis", () => ({checkRateLimit:vi.fn(), getRedis:()=>mocks,redisNamespace:()=>"test"}));
+beforeEach(()=>{
+  vi.mocked(checkRateLimit).mockReset().mockResolvedValue(true);
+  mocks.set.mockReset().mockResolvedValue("OK");
+  mocks.del.mockReset().mockResolvedValue(1);
   for (const key of ["RESEND_API_KEY","CONTACT_TO","CONTACT_FROM","UPSTASH_REDIS_REST_TOKEN"]) vi.stubEnv(key, "test");
   vi.stubEnv("UPSTASH_REDIS_REST_URL","https://redis.invalid");
-  const request = vi.fn().mockResolvedValueOnce(Response.json([{result:1},{result:1},{result:1},{result:1},{result:"OK"}]))
-    .mockResolvedValueOnce(Response.json(confirmed ? {id:"test"} : {}));
-  vi.stubGlobal("fetch",request);
-  const form = new FormData();
-  expect(await submit("",form)).toMatch(/Check/);
-  for (const [k,v] of Object.entries({name:"Test", email:"test@example.invalid", category:"Other", subject:"Check", message:"Test message"})) form.set(k,v);
-  expect((await submit("",form)) === "accepted").toBe(confirmed);
-  expect(request).toHaveBeenCalledTimes(confirmed ? 2 : 3);
 });
-
-it.each([[6,"OK","Too many"],[1,null,"Duplicate"]])("blocks excessive and duplicate submissions %s",async(count,lock,message)=>{
-  for(const key of ["RESEND_API_KEY","CONTACT_TO","CONTACT_FROM","UPSTASH_REDIS_REST_TOKEN"]) vi.stubEnv(key,"test");
-  vi.stubEnv("UPSTASH_REDIS_REST_URL","https://redis.invalid");
-  const request=vi.fn().mockResolvedValueOnce(Response.json([{result:count},{result:1},{result:1},{result:1},{result:lock}]));
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+function form(){
+  const f=new FormData();
+  for (const [k,v] of Object.entries({name:"Test",email:"test@example.invalid",category:"Other",subject:"Check",message:"Test message"})) f.set(k,v);
+  return f;
+}
+it.each([true, false])("requires provider confirmation (%s)", async confirmed => {
+  const request=vi.fn().mockResolvedValueOnce(Response.json(confirmed?{id:"test"}:{}));
   vi.stubGlobal("fetch",request);
-  const form=new FormData();
-  for(const [key,value] of Object.entries({name:"Test",email:"a@example.invalid",category:"Other",subject:"Test",message:"Test message",company:"bot"})) form.set(key,value);
-  expect(await submit("",form)).toMatch(/Check/);
-  expect(request).not.toHaveBeenCalled();
-  form.delete("company");
-  expect(await submit("",form)).toContain(message);
+  expect(await submit("",new FormData())).toMatch(/Check/);
+  expect((await submit("",form()))==="accepted").toBe(confirmed);
+  expect(checkRateLimit).toHaveBeenCalledWith("contact","192.0.2.1","test@example.invalid");
+  expect(mocks.set).toHaveBeenCalledWith(expect.stringMatching(/^test:sent:/),"1",{nx:true,ex:60});
   expect(request).toHaveBeenCalledTimes(1);
+  expect(mocks.del).toHaveBeenCalledTimes(confirmed?0:1);
+});
+it("blocks bots, excessive requests, duplicates and unavailable Redis",async()=>{
+  const request=vi.fn(); vi.stubGlobal("fetch",request);
+  const f=form(); f.set("company","bot");
+  expect(await submit("",f)).toMatch(/Check/); expect(checkRateLimit).not.toHaveBeenCalled();
+  f.delete("company");
+  vi.mocked(checkRateLimit).mockResolvedValueOnce(false);
+  expect(await submit("",f)).toContain("Too many"); expect(mocks.set).not.toHaveBeenCalled();
+  mocks.set.mockResolvedValueOnce(null);
+  expect(await submit("",f)).toContain("Duplicate");
+  vi.mocked(checkRateLimit).mockRejectedValueOnce(new Error("unavailable"));
+  expect(await submit("",f)).toContain("could not");
+  expect(request).not.toHaveBeenCalled();
 });
