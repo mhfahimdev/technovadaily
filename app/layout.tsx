@@ -3,7 +3,8 @@ import Metrics from "@/components/Metrics";
 import type { Metadata } from "next";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
-import { indexable, siteDescription, siteLogo, siteName, siteOgImage, siteUrl } from "@/lib/site";
+import { indexable, siteDescription, siteName, siteOgImage, siteUrl } from "@/lib/site";
+import { publisherEntity } from "@/lib/seo";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -31,10 +32,7 @@ const themeScript = `try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const organization = {
     "@context": "https://schema.org",
-    "@type": "Organization",
-    name: siteName,
-    url: siteUrl,
-    logo: `${siteUrl}${siteLogo}`,
+    ...publisherEntity(),
     description: siteDescription,
   };
   return (
