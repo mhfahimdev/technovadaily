@@ -22,10 +22,12 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Report dependency advisories
-        run: |
-          npm audit --omit=dev || echo "Review runtime audit above"
-          npm audit || echo "Review full audit above"
+      - name: Verify Node.js contract
+        run: node -e 'const major=process.versions.node.split(".")[0]; if(require("./package.json").engines.node!==major+".x") throw new Error("Node.js version disagrees with package.json engines")'
+      - name: Enforce runtime dependency safety
+        run: npm audit --omit=dev --audit-level=high
+      - name: Report full dependency advisories
+        run: npm audit || echo "Review development tooling advisories before release"
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
@@ -95,4 +97,4 @@ jobs:
             fi
             echo "Transient browser or trace failure; retrying with a fresh profile."
           done
-          node -e 'const r=require(process.env.RUNNER_TEMP+"/lab.json"); if(r.runtimeError) throw new Error(JSON.stringify(r.runtimeError)); if(!Number.isFinite(r.categories?.performance?.score)) throw new Error("Missing performance score"); for(const c of Object.values(r.categories)) console.log(c.title,c.score); for(const k of ["largest-contentful-paint","cumulative-layout-shift","total-blocking-time"]) { const v=r.audits[k]?.numericValue; if(!Number.isFinite(v)) throw new Error("Missing metric: "+k); console.log(k,v); } for(const a of Object.values(r.audits)) if(a.score!==null && a.score<0.9) console.log(a.id,a.displayValue)'
+          node -e 'const r=require(process.env.RUNNER_TEMP+"/lab.json"); if(r.runtimeError) throw new Error(JSON.stringify(r.runtimeError)); if(!Number.isFinite(r.categories?.performance?.score)) throw new Error("Missing performance score"); for(const c of Object.values(r.categories)) console.log(c.title,c.score); for(const k of ["largest-contentful-paint","cumulative-layout-shift","total-blocking-time"]) { const v=r.audits[k]?.numericValue; if(!Number.isFinite(v)) throw new Error("Missing metric: "+k); console.log(k,v); } for(const a of Object.values(r.audits)) if(a.score!==null && a.score<0.9) console.log(a.id,a.displayValue); for(const k of ["performance","accessibility","best-practices"]) if(!Number.isFinite(r.categories?.[k]?.score)||r.categories[k].score<0.9) throw new Error("Fixture score below 0.90: "+k); for(const [k,max] of Object.entries({"largest-contentful-paint":2500,"cumulative-layout-shift":0.1,"total-blocking-time":200})) if(r.audits[k].numericValue>max) throw new Error("Fixture budget exceeded: "+k)'

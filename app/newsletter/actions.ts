@@ -2,14 +2,16 @@
 
 import { headers } from "next/headers";
 import { checkRateLimit } from "@/lib/redis";
-import { newsletterEmail, newsletterEnabled } from "@/lib/newsletter";
+import { newsletterEmail } from "@/lib/newsletter";
+import { getNewsletterConfig } from "@/lib/integration-config";
 
 export async function subscribe(_previous: string, form: FormData): Promise<string> {
   const email = newsletterEmail(form.get("email"));
   if (!email || form.get("consent") !== "yes" || form.get("company")) return "Enter a valid email and agree to receive the newsletter.";
   const unavailable = "Signup could not be confirmed. Try again later or use the hosted signup link.";
-  if (!newsletterEnabled()) return unavailable;
-  const { KIT_API_KEY: key, KIT_FORM_ID: id } = process.env;
+  const config = getNewsletterConfig();
+  if (!config) return unavailable;
+  const { key, id } = config;
   const ip = (await headers()).get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
   if (!ip && process.env.NODE_ENV === "production") return unavailable;
   try {
@@ -17,7 +19,7 @@ export async function subscribe(_previous: string, form: FormData): Promise<stri
 
     const post = (path: string, body: object) => fetch("https://api.kit.com/v4/" + path, {
       method: "POST", signal: AbortSignal.timeout(10000), cache: "no-store", redirect: "error",
-      headers: { "X-Kit-Api-Key": key!, "Content-Type": "application/json" },
+      headers: { "X-Kit-Api-Key": key, "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
     // Do not create confirmed subscribers or explicitly reactivate existing unsubscribed contacts.
