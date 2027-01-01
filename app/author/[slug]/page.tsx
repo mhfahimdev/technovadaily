@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ArticleCard from "@/components/ArticleCard";
 import { getAuthor } from "@/lib/articles";
-import { siteUrl } from "@/lib/site";
+import { authorEntity } from "@/lib/seo";
 
 const team = { name: "TechNovaDaily Editorial Team", slug: "technovadaily-editorial-team", bio: "The editorial team behind TechNovaDaily: clear, practical coverage of artificial intelligence, technology, gadgets and future tech, without hype or fake reviews." };
 
@@ -26,8 +26,7 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
   const { slug } = await params;
   const { author, articles, reviews } = await loadAuthor(slug);
   const bio = author.bio || (slug === team.slug ? team.bio : undefined);
-  const jsonLd = { "@context": "https://schema.org", "@type": "Person", name: author.name,
-    description: bio, url: `${siteUrl}/author/${slug}` };
+  const jsonLd = { "@context": "https://schema.org", ...authorEntity(author.name, slug), description: bio };
   return (
     <div className="py-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />

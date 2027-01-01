@@ -27,7 +27,7 @@ export default function ArticleListing({ title, description, articles, page, sor
         {result.items.map((article) => <ArticleCard key={article.slug} article={article} />)}
       </div>
       {articles.length === 0 && <p className="mt-8 text-slate-500 dark:text-slate-400">No articles here yet.</p>}
-      <Pagination base={`${base}?sort=${sort}`} current={result.current} total={result.totalPages} />
+      <Pagination base={sort === "oldest" ? `${base}?sort=oldest` : base} current={result.current} total={result.totalPages} />
       <div className="mt-14"><Newsletter /></div>
     </div>
   );
