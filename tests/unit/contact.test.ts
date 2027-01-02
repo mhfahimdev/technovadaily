@@ -6,6 +6,7 @@ const mocks=vi.hoisted(()=>({set:vi.fn(),del:vi.fn()}));
 vi.mock("next/headers", () => ({ headers: async () => new Headers({"x-vercel-forwarded-for":"192.0.2.1"}) }));
 vi.mock("@/lib/redis", () => ({checkRateLimit:vi.fn(), getRedis:()=>mocks,redisNamespace:()=>"test"}));
 beforeEach(()=>{
+  vi.stubEnv("VERCEL_ENV", "production");
   vi.mocked(checkRateLimit).mockReset().mockResolvedValue(true);
   mocks.set.mockReset().mockResolvedValue("OK");
   mocks.del.mockReset().mockResolvedValue(1);
@@ -40,4 +41,27 @@ it("blocks bots, excessive requests, duplicates and unavailable Redis",async()=>
   vi.mocked(checkRateLimit).mockRejectedValueOnce(new Error("unavailable"));
   expect(await submit("",f)).toContain("could not");
   expect(request).not.toHaveBeenCalled();
+});
+
+it("does not send or touch Redis from a preview inheriting production credentials", async () => {
+  vi.stubEnv("VERCEL_ENV", "preview");
+  vi.stubEnv("PREVIEW_INTEGRATION_WRITES_ENABLED", "0");
+  const request = vi.fn(); vi.stubGlobal("fetch", request);
+  expect(await submit("", form())).toContain("could not");
+  expect(checkRateLimit).not.toHaveBeenCalled();
+  expect(mocks.set).not.toHaveBeenCalled();
+  expect(request).not.toHaveBeenCalled();
+});
+
+it("uses only explicitly scoped preview sender, inbox and key", async () => {
+  vi.stubEnv("VERCEL_ENV", "preview");
+  for (const [key,value] of Object.entries({
+    PREVIEW_INTEGRATION_WRITES_ENABLED: "1", PREVIEW_UPSTASH_REDIS_REST_URL: "https://preview.redis.invalid",
+    PREVIEW_UPSTASH_REDIS_REST_TOKEN: "preview-token", PREVIEW_RESEND_API_KEY: "preview-key",
+    PREVIEW_CONTACT_FROM: "Preview <preview@example.invalid>", PREVIEW_CONTACT_TO: "inbox@example.invalid",
+  })) vi.stubEnv(key,value);
+  const request = vi.fn().mockResolvedValueOnce(Response.json({id:"test"})); vi.stubGlobal("fetch", request);
+  expect(await submit("", form())).toBe("accepted");
+  expect(request.mock.calls[0][1].headers.Authorization).toBe("Bearer preview-key");
+  expect(JSON.parse(request.mock.calls[0][1].body)).toMatchObject({from:"Preview <preview@example.invalid>",to:"inbox@example.invalid"});
 });

@@ -4,13 +4,15 @@ import { createHash } from "node:crypto";
 import { headers } from "next/headers";
 import { checkRateLimit, getRedis, redisNamespace } from "@/lib/redis";
 import { validate } from "@/lib/contact";
+import { getContactConfig } from "@/lib/integration-config";
 
 export async function submit(_previous: string, form: FormData) {
   const input = validate(form);
   if (!input || form.get("company")) return "Check all fields, including a valid email and at least 10 message characters.";
-  const { UPSTASH_REDIS_REST_URL: url, UPSTASH_REDIS_REST_TOKEN: token, RESEND_API_KEY: key, CONTACT_FROM: from, CONTACT_TO: to } = process.env;
+  const config = getContactConfig();
   const unavailable = "Delivery could not be confirmed. Please try again later.";
-  if (!url?.startsWith("https://") || !token || !key || !from || !to) return unavailable;
+  if (!config) return unavailable;
+  const { key, from, to } = config;
   const hash = (value: string) => createHash("sha256").update(value).digest("hex");
   const ip = (await headers()).get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
   if (!ip && process.env.NODE_ENV === "production") return unavailable;

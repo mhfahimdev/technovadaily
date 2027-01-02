@@ -9,8 +9,9 @@ vi.mock("@upstash/ratelimit",()=>({Ratelimit:class {
   constructor(config:unknown){mocks.config(config);}
 }}));
 beforeEach(()=>{
-  vi.stubEnv("UPSTASH_REDIS_REST_URL","https://redis.invalid");
-  vi.stubEnv("UPSTASH_REDIS_REST_TOKEN","test");
+  vi.stubEnv("PREVIEW_INTEGRATION_WRITES_ENABLED","1");
+  vi.stubEnv("PREVIEW_UPSTASH_REDIS_REST_URL","https://redis.invalid");
+  vi.stubEnv("PREVIEW_UPSTASH_REDIS_REST_TOKEN","test");
   vi.stubEnv("VERCEL_ENV","preview");
   mocks.limit.mockReset().mockResolvedValue({success:true,limit:5});
 });
@@ -34,4 +35,12 @@ it("rejects SDK fail-open timeout and network failure",async()=>{
   await expect(checkRateLimit("newsletter","192.0.2.1","reader@example.invalid")).rejects.toThrow("unavailable");
   mocks.limit.mockRejectedValueOnce(new Error("network"));
   await expect(checkRateLimit("newsletter","192.0.2.1","reader@example.invalid")).rejects.toThrow("network");
+});
+
+it("rejects a preview with only inherited production credentials",async()=>{
+  vi.stubEnv("PREVIEW_INTEGRATION_WRITES_ENABLED","0");
+  vi.stubEnv("UPSTASH_REDIS_REST_URL","https://prod.redis.invalid");
+  vi.stubEnv("UPSTASH_REDIS_REST_TOKEN","production-token");
+  await expect(checkRateLimit("contact","192.0.2.1","reader@example.invalid")).rejects.toThrow("not configured");
+  expect(mocks.limit).not.toHaveBeenCalled();
 });

@@ -6,6 +6,7 @@ import { checkRateLimit } from "@/lib/redis";
 vi.mock("next/headers", () => ({ headers: async () => new Headers({"x-vercel-forwarded-for":"192.0.2.1"}) }));
 vi.mock("@/lib/redis", () => ({ checkRateLimit: vi.fn() }));
 beforeEach(() => {
+  vi.stubEnv("VERCEL_ENV", "production");
   vi.mocked(checkRateLimit).mockReset().mockResolvedValue(true);
   for (const [key,value] of Object.entries({NEWSLETTER_ENABLED:"1",KIT_API_KEY:"test",KIT_FORM_ID:"123",UPSTASH_REDIS_REST_URL:"https://redis.invalid",UPSTASH_REDIS_REST_TOKEN:"test"})) vi.stubEnv(key,value);
 });
@@ -53,4 +54,27 @@ it("does not report success if form enrollment fails", async () => {
   const request=vi.fn().mockResolvedValueOnce(Response.json({subscriber:{id:1,state:"inactive"}}))
     .mockResolvedValueOnce(new Response(null,{status:422}));
   vi.stubGlobal("fetch",request); expect(await subscribe("",form())).toContain("could not");
+});
+
+it("blocks inherited production Kit and Redis credentials in preview", async () => {
+  vi.stubEnv("VERCEL_ENV", "preview");
+  vi.stubEnv("PREVIEW_INTEGRATION_WRITES_ENABLED", "0");
+  const request = vi.fn(); vi.stubGlobal("fetch", request);
+  expect(await subscribe("", form())).toContain("could not");
+  expect(checkRateLimit).not.toHaveBeenCalled();
+  expect(request).not.toHaveBeenCalled();
+});
+
+it("uses the scoped preview Kit key and form when explicitly enabled", async () => {
+  vi.stubEnv("VERCEL_ENV", "preview");
+  for (const [key,value] of Object.entries({
+    PREVIEW_INTEGRATION_WRITES_ENABLED:"1", PREVIEW_NEWSLETTER_ENABLED:"1",
+    PREVIEW_KIT_API_KEY:"preview-key", PREVIEW_KIT_FORM_ID:"456",
+    PREVIEW_UPSTASH_REDIS_REST_URL:"https://preview.redis.invalid", PREVIEW_UPSTASH_REDIS_REST_TOKEN:"preview-token",
+  })) vi.stubEnv(key,value);
+  const request = vi.fn().mockResolvedValueOnce(Response.json({subscriber:{id:1,state:"inactive"}}))
+    .mockResolvedValueOnce(Response.json({subscriber:{id:1}})); vi.stubGlobal("fetch", request);
+  expect(await subscribe("", form())).toBe("accepted");
+  expect(request.mock.calls[0][1].headers["X-Kit-Api-Key"]).toBe("preview-key");
+  expect(request.mock.calls[1][0]).toBe("https://api.kit.com/v4/forms/456/subscribers");
 });

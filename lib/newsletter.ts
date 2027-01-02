@@ -1,3 +1,5 @@
+import { getNewsletterConfig } from "./integration-config";
+
 export function newsletterEmail(value: FormDataEntryValue | null): string | null {
   if (typeof value !== "string") return null;
   const email = value.trim().toLowerCase();
@@ -5,7 +7,5 @@ export function newsletterEmail(value: FormDataEntryValue | null): string | null
 }
 
 export function newsletterEnabled() {
-  return process.env.NEWSLETTER_ENABLED === "1" &&
-    Boolean(process.env.KIT_API_KEY && /^[1-9]\d*$/.test(process.env.KIT_FORM_ID ?? "") &&
-      process.env.UPSTASH_REDIS_REST_URL?.startsWith("https://") && process.env.UPSTASH_REDIS_REST_TOKEN);
+  return Boolean(getNewsletterConfig());
 }
