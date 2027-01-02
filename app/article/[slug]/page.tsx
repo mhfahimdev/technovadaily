@@ -1,5 +1,6 @@
 import Cover from "@/components/Cover";
-import { frame, external } from "@/lib/media";
+import { external } from "@/lib/media";
+import { articleSchema, articleSocialImage } from "@/lib/seo";
 import ArticleBody from "@/components/ArticleBody";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -9,7 +10,7 @@ import Corrections from "@/components/Corrections";
 import Newsletter from "@/components/Newsletter";
 import ShareButtons from "@/components/ShareButtons";
 import { articleTags, formatDate, getArticle, getArticlesByCategory, getSlugs, readingMinutes } from "@/lib/articles";
-import { siteName, siteUrl } from "@/lib/site";
+import { siteUrl } from "@/lib/site";
 
 export async function generateStaticParams() {
   return getSlugs("article");
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const url = `/article/${article.slug}`;
   const title = article.seo?.title || article.title;
   const description = article.seo?.description || article.excerpt;
-  const images = [frame(article.mainImage ?? article.thumbnail)?.src || "/opengraph-image"];
+  const images = [articleSocialImage(article)];
   return {
     title,
     description,
@@ -38,7 +39,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const url = `${siteUrl}/article/${article.slug}`;
   const updated = article.updatedAt && article.updatedAt.slice(0, 10) !== article.publishedAt.slice(0, 10);
   const jsonLd = [
-    { "@context": "https://schema.org", "@type": "Article", headline: article.title, image: frame(article.mainImage ?? article.thumbnail)?.src || siteUrl + "/opengraph-image", description: article.excerpt, datePublished: article.publishedAt, dateModified: article.updatedAt ?? article.publishedAt, author: { "@type": "Person", name: article.authorName, url: `${siteUrl}/author/${article.authorSlug}` }, publisher: { "@type": "Organization", name: siteName }, mainEntityOfPage: url },
+    articleSchema(article),
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
       { "@type": "ListItem", position: 2, name: article.category.title, item: `${siteUrl}/category/${article.category.slug}` },
@@ -64,7 +65,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           {updated && <> · Updated {formatDate(article.updatedAt!)}</>}
           {" · "}{readingMinutes(article)} min read
         </p>
-        <Cover lead image={article.mainImage ?? article.thumbnail} />
+        <Cover lead slug={article.slug} title={article.title} image={article.mainImage ?? article.thumbnail} />
         <ArticleBody body={article.body} />
         {!!article.sources?.length && <section className="mt-8 wrap-anywhere">
           <h2 className="text-xl font-bold">References</h2>
@@ -79,6 +80,10 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         <div className="mt-10 flex flex-wrap gap-2">
           {articleTags(article).map((tag) => <Link key={tag.slug} href={`/tag/${tag.slug}`} className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:text-blue-600 dark:hover:text-blue-300 dark:bg-slate-800">{tag.title}</Link>)}
         </div>
+        <nav aria-label="Explore more" className="mt-6 flex flex-wrap gap-4 text-sm font-semibold">
+          <Link className="underline" href={`/category/${article.category.slug}`}>More {article.category.title} articles</Link>
+          {article.category.slug === "ai-tools" && <Link className="underline" href="/ai-tools">Browse the AI tools directory</Link>}
+        </nav>
         <ShareButtons title={article.title} url={url} />
         <Corrections corrections={article.corrections} />
       </article>

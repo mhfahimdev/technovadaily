@@ -8,6 +8,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatDate, getReview, getSlugs, readingMinutes } from "@/lib/articles";
 import { siteUrl } from "@/lib/site";
+import { articleSocialImage, authorEntity, publisherEntity } from "@/lib/seo";
 
 export async function generateStaticParams() {
   return getSlugs("review");
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const url = `/review/${review.slug}`;
   const title = review.seo?.title || review.title;
   const description = review.seo?.description || review.excerpt;
-  const images = ["/opengraph-image"];
+  const images = [articleSocialImage(review, "review")];
   return { title, description, alternates: { canonical: url }, openGraph: { type: "article", title, description, url, images, publishedTime: review.publishedAt, modifiedTime: review.updatedAt, authors: [review.authorName] }, twitter: { card: "summary_large_image", title, description, images } };
 }
 
@@ -29,7 +30,9 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
   const lists = { Pros: review.pros, Cons: review.cons };
   const jsonLd = { "@context": "https://schema.org", "@type": "Review", headline: review.title,
     description: review.excerpt, datePublished: review.publishedAt, dateModified: review.updatedAt ?? review.publishedAt,
-    author: { "@type": "Person", name: review.authorName, url: `${siteUrl}/author/${review.authorSlug}` },
+    author: authorEntity(review.authorName, review.authorSlug), publisher: publisherEntity(),
+    image: [new URL(articleSocialImage(review, "review").url, siteUrl).href],
+    url: `${siteUrl}/review/${review.slug}`,
     itemReviewed: { "@type": "Product", name: review.productName },
     ...(review.rating != null ? { reviewRating: { "@type": "Rating", ratingValue: review.rating, bestRating: 5 } } : {}) };
   return (
@@ -50,7 +53,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
           {" · Published "}{formatDate(review.publishedAt)}{review.updatedAt && review.updatedAt.slice(0,10) !== review.publishedAt.slice(0,10) && <> · Updated {formatDate(review.updatedAt)}</>}{" · "}{readingMinutes(review)} min read
           {review.rating != null && <>{" · "}★ {review.rating}/5</>}
         </p>
-        <Cover lead image={review.mainImage ?? review.thumbnail} />
+        <Cover lead slug={review.slug} title={review.title} image={review.mainImage ?? review.thumbnail} />
         {review.methodology && <section className="mt-8"><h2 className="text-xl font-bold">How we reviewed it</h2><p className="mt-2 leading-relaxed text-slate-600 dark:text-slate-300">{review.methodology}</p></section>}
         <ArticleBody body={review.body} />
         {Object.entries(lists).map(([title, list]) => list?.length ? (
@@ -58,6 +61,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
         ) : null)}
         {review.verdict && <section className="mt-8 rounded-2xl border border-slate-200 p-5 dark:border-slate-800"><h2 className="text-xl font-bold">Verdict</h2><p className="mt-2 leading-relaxed text-slate-600 dark:text-slate-300">{review.verdict}</p></section>}
         {!!review.corrections?.length && <Corrections corrections={review.corrections} />}
+        <Link href="/category/reviews" className="mt-6 inline-block text-sm font-semibold underline">Explore more reviews</Link>
         <ShareButtons title={review.title} url={`${siteUrl}/review/${review.slug}`} />
       </article>
       <div className="mt-14"><Newsletter /></div>

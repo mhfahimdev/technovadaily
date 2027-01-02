@@ -3,8 +3,16 @@ import Image from "next/image";
 import { directory } from "@/lib/tools";
 import { types, pricing } from "@/lib/tool-options";
 import { frame } from "@/lib/media";
+import { archiveSeo } from "@/lib/seo";
+import { indexable } from "@/lib/site";
 
-export const metadata = {title:"AI tools directory", description:"Browse AI tools by category, pricing and platform.", alternates:{canonical:"/ai-tools"}};
+export async function generateMetadata({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}) {
+  const params = await searchParams;
+  const read = (key:string) => typeof params[key] === "string" ? params[key] : "";
+  const filtered = ["q", "category", "pricing", "platform"].some(key => read(key)) || read("sort") === "name";
+  const seo = archiveSeo("/ai-tools", read("page") || undefined, (await directory()).length, undefined, 12);
+  return {title:"AI tools directory", description:"Browse AI tools by category, pricing and platform.", alternates:{canonical:seo.canonical}, robots:filtered || seo.noindex || !indexable ? {index:false,follow:indexable} : undefined};
+}
 
 export default async function Directory({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}) {
   const params = await searchParams;
